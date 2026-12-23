@@ -2,6 +2,7 @@
 import { day, daysLeft, h, icon, plural, when } from './dom.js';
 import { ITEM, ROOM, counts, cutBy, cutOff, ev, linked, nameOf, oldness, pluggedInto, power, roomOf, seated, trying, wayOut } from './office.js';
 import { spread } from './model.js';
+import { coverage, isRound, pose, roomsIn, seesDoor, sight } from './sight.js';
 import { S, canEdit } from './state.js';
 import { copy, dot } from './ui.js';
 import { TAG, TONE } from './words.js';
@@ -16,7 +17,32 @@ const toneOf = (i) => (cutBy(i) != null ? 'warn' : { on: 'ok', off: 'grey', unkn
 const itemLine = (i) => line(`#/floor/${i.floor_id}/${i.id}`, toneOf(i), nameOf(i), [i.person && i.label, i.kind === 'desk' && !seated(i) ? 'Free' : i.device || i.model].filter(Boolean).join(', '));
 const back = (f) => h('a.back', { href: `#/floor/${f.id}` }, icon('left'), f.name);
 
-export function overviewPanel({ f, edit, onFill }) {
+// What one camera sees, and the few settings that decide it.
+function cameraPart(i, { f, edit, onPose, onPosed, onAim }) {
+  const v = sight(f, i), p = pose(i), round = isRound(i), rooms = roomsIn(f, i), doors = f.rooms.filter((r) => r.door && seesDoor(v, r)), desks = f.items.filter((x) => x.kind === 'desk' && v.sees(x.x, x.y));
+  const slide = (name, label, min, max, step, unit) => { const out = h('output', {}, `${p[name]}${unit}`), e = h('input', { type: 'range', name, min, max, step, value: p[name], 'aria-label': label, oninput: () => { out.textContent = `${e.value}${unit}`; onPose({ [name]: Number(e.value) }); }, onchange: () => onPosed({ [name]: Number(e.value) }) }); return h('label.slide', {}, h('span', {}, label), out, e); };
+  return [
+    head('What it sees', !edit && canEdit() && h('button.small', { type: 'button', onclick: onAim }, 'Change')),
+    edit ? h('div.aimbox', {}, h('div.seg', { role: 'group', 'aria-label': 'Kind of view' }, [['cone', 'One direction'], ['round', 'All around']].map(([k, t]) => h('button', { type: 'button', name: k, 'aria-pressed': String(p.view === k), onclick: () => p.view !== k && onPosed({ view: k }) }, t))),
+      !round && slide('aim', 'Points to', 0, 355, 5, '°'), !round && slide('angle', 'How wide', 10, 180, 5, '°'), slide('reach', 'How far', 1, 40, 0.5, ' m'), h('p.muted.small', {}, round ? 'Drag the dot on the plan to set how far.' : 'Or drag the two dots on the plan.'))
+      : h('p', {}, round ? `All around, up to ${p.reach} m.` : `One direction, ${p.angle}° wide, up to ${p.reach} m.`),
+    rooms.length > 0 && h('dl', {}, rooms.map(([r, n]) => row(r.name, `${Math.max(1, n)}% in view`))),
+    h('dl', {}, row('Doors it watches', doors.length ? doors.map((r) => r.name).join(', ') : 'None')),
+    desks.length > 0 && h('div.state.warn', { style: 'margin-top:10px' }, h('b', {}, `${plural(desks.length, 'desk')} in view`), h('p', {}, 'The people there should know. Turn it a little if that was not the idea.')),
+    h('p.muted.small', { style: 'margin-top:10px' }, 'Worked out from the walls, with doors closed. Tall furniture can hide more, so check the real picture too.'),
+  ];
+}
+function coverPart(f) {
+  const c = coverage(f), dark = f.rooms.filter((r) => !c.rooms.get(r.id)), open = c.doors.filter(([, seen]) => !seen);
+  if (!c.cams) return [h('h2.big', {}, 'No cameras on this floor'), h('p.muted', {}, canEdit() ? 'Choose Edit the plan, then Camera, and click where it hangs.' : 'Nothing is watched here.')];
+  return [h('h2.big', {}, `${c.all}% of this floor is in view`), h('p.muted', {}, `${plural(c.cams, 'camera')}. Click one to see what it covers.`),
+    head('Cameras'), h('div.list', {}, f.items.filter((i) => i.kind === 'camera').map((i) => line(`#/floor/${f.id}/${i.id}`, toneOf(i) === 'open' ? 'grey' : toneOf(i), i.label, `${isRound(i) ? 'All around' : 'One direction'}, ${Math.round(sight(f, i).area)} m²`))),
+    open.length > 0 && [head('Doors nobody watches'), h('div.list', {}, open.map(([r]) => line(`#/floor/${f.id}/room/${r.id}`, 'warn', r.name, r.kind === 'server' ? 'Worth a camera: this is the server room' : '')))],
+    dark.length > 0 && [head('Rooms without a view'), h('div.list', {}, dark.map((r) => line(`#/floor/${f.id}/room/${r.id}`, 'grey', r.name, ROOM[r.kind])))]];
+}
+
+export function overviewPanel({ f, edit, lens, onFill }) {
+  if (lens === 'see' && !edit) return coverPart(f);
   const c = counts(f.items), hubs = [...new Set(f.items.map((i) => i.switch_id).filter(Boolean))], old = f.items.filter((i) => oldness(i) === 'ended'), soon = f.items.filter((i) => oldness(i) === 'soon'), loose = f.items.filter((i) => i.device && i.switch_id == null);
   if (edit) return [h('h2.big', {}, 'Edit the plan'), h('div.how', {}, ...[['Room', 'pick it on the left, then drag from corner to corner. Click a room to pull its corners.'], ['Desks', 'set how many, then click where they go. They number themselves.'], ['Move', 'drag anything. Hold Shift and drag on the floor to pick many at once.'], ['Keys', 'R turns, Delete removes, arrows nudge, Ctrl+Z takes it back.']].map(([a, b]) => h('p', {}, h('b', {}, a), ' ', b))), h('div.stack', {}, h('button', { type: 'button', onclick: onFill, disabled: !c.desks.length }, icon('up'), 'Fill desks from a spreadsheet')), h('p.muted.small', { style: 'margin-top:12px' }, 'Everything is saved as you go.')];
   const teams = Object.entries(c.desks.filter((i) => i.team && seated(i)).reduce((o, i) => ({ ...o, [i.team]: (o[i.team] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
@@ -63,7 +89,8 @@ export function manyPanel(list, { onTurn, onRemove, onMany }) {
 }
 
 const POWER = { on: ['ok', 'The computer is on', ''], off: ['grey', 'The computer is off', 'Or its firewall ignores our question. Either way, no alarm is raised.'], unknown: ['grey', "We can't tell if it's on", 'The first look is on its way, or the checker is quiet.'] };
-export function itemPanel(i, { f, edit, onEdit, onRack, onRemove, onTurn, onFind }) {
+export function itemPanel(i, x) {
+  const { f, edit, onEdit, onRack, onRemove, onTurn, onFind } = x;
   const r = roomOf(f, i), sup = S.ix.suppliers.get(i.supplier_id), cut = cutBy(i), p = power(i), seen = S.status?.desks?.[i.id]?.seen, link = linked(i), old = oldness(i), left = i.warranty_until ? daysLeft(i.warranty_until) : null, way = wayOut(i);
   const st = cut != null ? ['warn', trying().size ? 'It would lose the network' : 'It lost the network', trying().size ? 'This is only a try-out.' : `${S.ix.systems.get(cut)?.name} isn't answering.`] : link ? [TONE[link.state], TAG[link.state], ''] : i.kind === 'desk' ? (i.device ? POWER[p] || ['grey', 'Nobody can tell if it is on', 'Fill in its IP address to see that here.'] : seated(i) ? ['grey', 'No computer filled in', ''] : ['ok', 'This desk is free', i.outlet ? `Wall socket ${i.outlet} is ready${way.length ? ', and it is already connected' : ''}.` : '']) : p === 'on' ? ['ok', 'It answers', ''] : p === 'off' ? ['warn', "It isn't answering", 'It may be switched off or asleep.'] : null;
   return [
@@ -71,6 +98,7 @@ export function itemPanel(i, { f, edit, onEdit, onRack, onRemove, onTurn, onFind
     h('div.title', {}, h('div', {}, h('h2.big', {}, i.taken ? 'Taken' : nameOf(i)), h('p.muted', {}, [i.person || i.taken ? `Desk ${i.label}` : ITEM[i.kind], i.team && i.team !== r?.name && i.team, r?.name].filter(Boolean).join(', '))), canEdit() && h('button', { type: 'button', onclick: () => onEdit(i) }, icon('edit'), 'Edit')),
     edit && h('div.tags', { style: 'margin-bottom:12px' }, h('button.small', { type: 'button', onclick: onTurn }, icon('turn'), 'Turn'), h('button.small', { type: 'button', onclick: onRemove }, icon('trash'), 'Remove')),
     st && h('div.state.' + st[0], {}, h('b', {}, st[1]), (st[2] || (p === 'off' && seen)) && h('p', {}, p === 'off' && seen && cut == null ? `Last seen ${when(seen)}. ${st[2]}` : st[2])),
+    i.kind === 'camera' && cameraPart(i, x),
     i.kind === 'rack' && rackDrawing(i, onRack),
     (i.switch_id || i.outlet) && [head('Its way to the network'), h('ol.way', {}, h('li', {}, h('b', {}, i.device || i.label)), i.outlet && h('li', {}, `Wall socket ${i.outlet}`), way.map((id, n) => h('li', {}, sysTag(id), n === 0 && i.switch_port && h('span', {}, `port ${i.switch_port}`))), !way.length && h('li.muted', {}, 'Not connected to a switch yet')),
       i.switch_id && h('a.manage', { href: `#/floor/${f.id}?switch=${i.switch_id}` }, `Everyone on ${S.ix.systems.get(i.switch_id)?.name}`)],

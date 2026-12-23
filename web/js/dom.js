@@ -39,15 +39,16 @@ export const icon = (name) => {
   return e;
 };
 
-// The mark: a slab held up by three pins, one of them doing the hard work.
+// The mark: a building block with its near corner cut away, so you can see the light inside.
 export function logo(px = 34) {
   const e = svg('svg', { viewBox: '0 0 32 32', width: px, height: px, 'aria-hidden': 'true', class: 'logo' });
-  svg('path', { d: 'M4.2 13.5v9.2l3.4 2v-9.3ZM24.4 15.4v9.3l3.4-2v-9.2Z', fill: 'currentColor', opacity: '.62' }, e);
-  svg('path', { d: 'M14.2 19v9.3l1.8 1 1.8-1V19Z', fill: '#F2B544' }, e);
-  svg('path', { d: 'M2.5 10v3.4L16 21.2V17.8Z', fill: '#3D63DB' }, e); svg('path', { d: 'M29.5 10v3.4L16 21.2V17.8Z', fill: '#2A48A8' }, e);
-  svg('path', { d: 'M16 2.2 29.5 10 16 17.8 2.5 10Z', fill: '#7E9FFF' }, e);
+  for (const [d, fill] of MARK) svg('path', { d, fill }, e);
   return e;
 }
+const MARK = [
+  ['M16 2 28.1 9 16 16 3.9 9Z', '#8FAEFF'], ['M3.900 9 16 16v14L3.900 23Z', '#3D63DB'], ['M28.100 9 16 16v14l12.100-7Z', '#2A48A8'],
+  ['M16 16 9.300 12.100 16 8.200l6.700 3.900Z', '#14203A'], ['M9.300 12.100 16 16 9.300 19.900Z', '#14203A'], ['M9.300 19.900 16 16l6.700 3.900-6.700 3.900Z', '#F2B544'], ['M22.700 12.100 16 16l6.700 3.900Z', '#1D2C4F'], ['M16 8.200 9.300 12.100v7.800L16 16Z', '#1D2C4F'], ['M16 8.200l6.700 3.900v7.800L16 16Z', '#14203A'],
+];
 
 let timer;
 export function toast(text, bad = false) {

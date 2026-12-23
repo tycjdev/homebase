@@ -179,3 +179,11 @@ input[type=file]{padding:7px 9px!important}
 .dims{position:absolute;z-index:2;top:14px;right:14px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}.dims button{border:0;padding:6px 13px;color:var(--ink2)}.dims [aria-pressed=true]{background:var(--go);color:#fff}
 .map.flat .node .t{stroke-width:1.500}.map.flat .node .d{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.map.blank .dims{visibility:hidden}
 @media(max-width:860px){.dims{top:auto;bottom:10px;right:auto;left:10px}}@media print{.dims{display:none!important}}
+
+/* what cameras see */
+.views{pointer-events:none}.beam{stroke:var(--amb);stroke-width:1.4;stroke-opacity:.55;vector-effect:non-scaling-stroke}.beam.on{stroke-opacity:1;stroke-width:2}.near{stop-color:#FFD27A;stop-opacity:.5}.farend{stop-color:#F2B544;stop-opacity:.13}[data-theme=light] .near{stop-color:#F2B544;stop-opacity:.6}[data-theme=light] .farend{stop-color:#F2B544;stop-opacity:.2}
+.blind{fill:#040912;opacity:.56}[data-theme=light] .blind{fill:#1B2A4A;opacity:.3}.dot.seen{background:var(--amb)}.dot.dark{background:var(--gry-r)}
+.plan .tube{stroke:var(--b-t);stroke-width:9;stroke-linecap:round;fill:none}.plan .blue .tube{stroke:var(--blu-t)}.plan .eye{fill:#101A2D;stroke:#fff;stroke-width:1.4}
+.grip.aim{fill:var(--amb);stroke:#fff}.grip.wide{fill:#fff;stroke:var(--amb)}
+.aimbox{display:grid;gap:12px;background:var(--hover);border-radius:11px;padding:12px 14px;margin-bottom:10px}.slide{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-weight:500}.slide output{color:var(--ink2);font-variant-numeric:tabular-nums}.slide input{grid-column:1/-1;accent-color:var(--accent);width:100%;cursor:pointer}
+.strip .seg{flex-wrap:nowrap}

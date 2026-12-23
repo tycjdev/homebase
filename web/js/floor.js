@@ -1,6 +1,7 @@
 // One floor of a building, drawn to scale. Walls are cut low so nothing hides behind them.
 // Seen at an angle for looking, or straight from above for drawing. Measures are metres.
 import { svg } from './dom.js';
+import { apart, bearing, isRound, pose, sight, toward, wallPieces } from './sight.js';
 
 const U = 40, C = Math.cos(Math.PI / 6), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const FONT = 'Poppins, system-ui, sans-serif';
@@ -15,7 +16,7 @@ export function createFloor(root, on) {
   const canvas = document.createElement('canvas'); canvas.className = 'labels'; canvas.setAttribute('aria-hidden', 'true'); root.append(canvas);
   const ctx = canvas.getContext('2d'), world = svg('g', {}, el);
   let F = null, flat = false, view = { x: 0, y: 0, k: 1 }, fitK = 1, W = 1, H = 1, look = {}, nodes = new Map(), rooms = new Map(), hover = null, colors = {};
-  let edit = false, tool = null, ghost = [], at = null, gFloor, gWire, gThings, gTop, box = null;
+  let edit = false, tool = null, ghost = [], at = null, gFloor, gView, gWire, gThings, gTop, box = null;
 
   const P = (x, y, z = 0) => (flat ? [x * U * 1.25, y * U * 1.25] : [(x - y) * C * U, ((x + y) / 2 - z * 0.92) * U]);
   const poly = (...pts) => 'M' + pts.map((p) => P(...p).map((n) => n.toFixed(1)).join(' ')).join('L') + 'Z';
@@ -55,27 +56,6 @@ export function createFloor(root, on) {
     if (edit) { let t = ''; for (let i = 1; i < w; i++) t += line([i, 0], [i, d]); for (let i = 1; i < d; i++) t += line([0, i], [w, i]); svg('path', { class: 'metres', d: t }, gFloor); }
   }
 
-  // Two rooms side by side share one wall, so walls are collected in half-metre pieces first and doors cut out after.
-  function walls() {
-    const bits = new Map(), put = (dir, at, from, to, kind) => { for (let i = Math.round(from * 2); i < Math.round(to * 2); i++) { const k = `${dir}:${half(at)}:${i}`, was = bits.get(k); if (!was || kind === 'outer' || (was === 'glass' && kind === 'low')) bits.set(k, kind); } };
-    for (const r of F.rooms) {
-      const kind = r.kind === 'meeting' ? 'glass' : 'low';
-      if (r.kind === 'open' && r.w * r.d > 0.9 * F.w * F.d) continue;
-      put('h', r.y, r.x, r.x + r.w, kind); put('h', r.y + r.d, r.x, r.x + r.w, kind); put('v', r.x, r.y, r.y + r.d, kind); put('v', r.x + r.w, r.y, r.y + r.d, kind);
-    }
-    put('h', 0, 0, F.w, 'outer'); put('h', F.d, 0, F.w, 'outer'); put('v', 0, 0, F.d, 'outer'); put('v', F.w, 0, F.d, 'outer');
-    for (const r of F.rooms) if (r.door) {
-      const h = 'ns'.includes(r.door), len = h ? r.w : r.d, start = (h ? r.x : r.y) + Math.min(Math.max(r.door_at * len - 0.5, 0.5), Math.max(0, len - 1.5)), wall = half({ n: r.y, s: r.y + r.d, w: r.x, e: r.x + r.w }[r.door]);
-      for (let i = 0; i < 2; i++) bits.delete(`${h ? 'h' : 'v'}:${wall}:${Math.round(start * 2) + i}`);
-    }
-    const out = [], done = new Set();
-    for (const [k, kind] of [...bits].sort((a, b) => a[0].split(':')[2] - b[0].split(':')[2])) {
-      if (done.has(k)) continue;
-      const [dir, a, i] = k.split(':'), next = `${dir}:${a}:${+i + 1}`, two = bits.get(next) === kind; done.add(k); if (two) done.add(next);
-      out.push({ dir, a: +a, from: i / 2, len: two ? 1 : 0.5, kind });
-    }
-    return out;
-  }
   function wall({ dir, a, from, len, kind }) {
     const far = kind === 'outer' && a === 0, h = flat ? 0.1 : far ? TALL : kind === 'outer' ? 0.22 : kind === 'glass' ? GLASS : LOW, g = svg('g', { class: `wall ${kind} ${dir}` }, gThings), t = WALL / 2;
     const over = kind === 'glass' ? 0 : t;
@@ -112,7 +92,11 @@ export function createFloor(root, on) {
     else if (kind === 'wifi' || kind === 'camera') parts.push({ k: 1, f: () => {
       const [a, b] = P(x, y, 2), [c, d] = P(x, y); svg('path', { class: 'pole', d: `M${a} ${b}L${c} ${d}` }, g); svg('ellipse', { class: 'spot', cx: c, cy: d, rx: 5, ry: 3 }, g);
       if (kind === 'wifi') { svg('ellipse', { class: 't', cx: a, cy: b, rx: 12, ry: flat ? 12 : 7 }, g); svg('path', { class: 'waves', d: `M${a - 15} ${b - 9}Q${a} ${b - 20} ${a + 15} ${b - 9}M${a - 21} ${b - 15}Q${a} ${b - 31} ${a + 21} ${b - 15}` }, g); }
-      else cube(g, x - 0.13, y - 0.13, 0.26, 0.26, 1.9, 0.2);
+      else {
+        const [dx, dy] = isRound(i) ? [0, 0] : toward(pose(i).aim), [p, q] = P(x + dx * 0.42, y + dy * 0.42, 1.95);
+        if (isRound(i)) { svg('ellipse', { class: 't', cx: a, cy: b, rx: 11, ry: flat ? 11 : 7 }, g); svg('ellipse', { class: 'eye', cx: a, cy: b + (flat ? 0 : 4), rx: 6, ry: flat ? 6 : 5 }, g); }
+        else { svg('path', { class: 'tube', d: `M${a} ${b}L${p} ${q}` }, g); svg('circle', { class: 'eye', cx: p, cy: q, r: 4.5 }, g); }
+      }
     } });
     else parts.push(part(0, 0, 0.7, 0.7, 0, 0.6));
     // the desk top must be painted after its legs and before what stands on it
@@ -136,9 +120,9 @@ export function createFloor(root, on) {
 
   function setFloor(f, keep, next = look) {
     F = f; world.replaceChildren(); nodes = new Map(); rooms = new Map(); hover = null; el.classList.toggle('flat', flat); el.classList.toggle('edit', edit);
-    gFloor = svg('g', {}, world); gWire = svg('g', {}, world); gThings = svg('g', {}, world); gTop = svg('g', { class: 'over' }, world);
+    gFloor = svg('g', {}, world); gView = svg('g', { class: 'views' }, world); gWire = svg('g', {}, world); gThings = svg('g', {}, world); gTop = svg('g', { class: 'over' }, world);
     shell();
-    const all = [...walls().map((w) => ({ w, k: w.dir === 'h' ? w.a + w.from + w.len / 2 : w.a + w.from + w.len / 2 })), ...f.items.map((i) => ({ i, k: i.x + i.y + (i.kind === 'wifi' || i.kind === 'camera' ? 0.4 : 0) }))];
+    const all = [...wallPieces(F).map((w) => ({ w, k: w.dir === 'h' ? w.a + w.from + w.len / 2 : w.a + w.from + w.len / 2 })), ...f.items.map((i) => ({ i, k: i.x + i.y + (i.kind === 'wifi' || i.kind === 'camera' ? 0.4 : 0) }))];
     all.sort((a, b) => a.k - b.k); for (const o of all) o.w ? wall(o.w) : thing(o.i);
     limits(); if (keep) place(); else fit(false);
     paint(next); ghosts();
@@ -154,12 +138,29 @@ export function createFloor(root, on) {
       if (n.g.hasAttribute('role')) n.g.setAttribute('aria-label', [v.name || n.i.label, v.sub || v.say].filter(Boolean).join(', '));
     }
     for (const [id, r] of rooms) r.e.setAttribute('class', `room ${r.r.kind}${next.room === id ? ' sel' : ''}`);
+    views(next);
     gWire.replaceChildren();
     for (const [i, hub, color, off] of next.wires || []) {
       const d = line([i.x, i.y], [i.x, hub.y + 0.8], [hub.x, hub.y + 0.8], [hub.x, hub.y]), g = svg('g', { class: `link on${off ? ' off' : ''}`, style: color ? `--c:${color}` : '' }, gWire);
       svg('path', { class: 'wire', d }, g); if (!off && next.wires.length < 80) svg('path', { class: 'flow', d }, g);
     }
     handles(); draw();
+  }
+
+  // What the cameras see, as light on the floor. With `dark`, everything no camera sees goes dim.
+  function beam(i, parent, cls, id) {
+    const v = sight(F, i), { reach } = pose(i), m = flat ? [U * 1.25, 0, 0, U * 1.25] : [C * U, U / 2, -C * U, U / 2];
+    const g = svg('radialGradient', { id, gradientUnits: 'userSpaceOnUse', cx: v.from[0], cy: v.from[1], r: reach, gradientTransform: `matrix(${m.join(' ')} 0 0)` }, parent);
+    svg('stop', { offset: 0, class: 'near' }, g); svg('stop', { offset: 1, class: 'farend' }, g);
+    svg('path', { class: `beam ${cls}`, d: poly(...v.pts), style: `fill:url(#${id})` }, parent);
+  }
+  function views({ views: list = [], dark }) {
+    gView.replaceChildren(); if (!list.length && !dark) return;
+    if (dark) {
+      const m = svg('mask', { id: 'unseen' }, gView); svg('path', { d: rect(-1, -1, F.w + 2, F.d + 2), fill: '#fff' }, m); for (const { i } of list) svg('path', { d: poly(...sight(F, i).pts), fill: '#000' }, m);
+      svg('path', { class: 'blind', d: rect(0, 0, F.w, F.d), mask: 'url(#unseen)' }, gView);
+    }
+    for (const { i, on: lit } of list) beam(i, gView, lit ? 'on' : '', `beam${i.id}`);
   }
 
   // ---- words on top, at a size people can read at any zoom
@@ -239,11 +240,17 @@ export function createFloor(root, on) {
     const [x, y] = line_up(...at, new Set()), g = svg('g', { class: 'ghost' }, gTop);
     ghost = tool.make().map((i) => ({ ...i, x: +(i.x + x).toFixed(2), y: +(i.y + y).toFixed(2) })).sort((a, b) => a.x + a.y - b.x - b.y);
     const out = ghost.some((i) => i.x < 0 || i.y < 0 || i.x > F.w || i.y > F.d); g.classList.toggle('no', out);
-    for (const i of ghost) { const n = svg('g', { class: `node ${i.kind}` }, g); svg('path', { class: 'ring', d: rect(...foot(i, 0.04)) }, n); draw1(i, n); }
+    for (const i of ghost) { const n = svg('g', { class: `node ${i.kind}` }, g); if (i.kind === 'camera' && !out) beam(i, g, 'on', 'beamnew'); svg('path', { class: 'ring', d: rect(...foot(i, 0.04)) }, n); draw1(i, n); }
     if (out) ghost = [];
   }
   function handles() {
     gTop?.querySelectorAll('.grip').forEach((g) => g.remove());
+    const cam = edit && !tool && look.chosen?.size === 1 && (look.views || []).find((v) => v.on)?.i;
+    if (cam) {
+      const p = pose(cam), spots = isRound(cam) ? [['aim', 90, p.reach]] : [['aim', p.aim, p.reach], ['wide', p.aim + p.angle / 2, p.reach * 0.75]];
+      for (const [h, a, far] of spots) { const [dx, dy] = toward(a), [x, y] = P(cam.x + dx * far, cam.y + dy * far), c = svg('circle', { class: `grip ${h}`, cx: x, cy: y, r: 9 / view.k }, gTop); c.dataset.grip = h; svg('title', {}, c, h === 'aim' ? 'Drag to aim it and set how far it sees' : 'Drag to make the view wider or narrower'); }
+      return;
+    }
     const r = edit && !tool && rooms.get(look.room)?.r; if (!r) return;
     for (const [h, x, y] of [['nw', r.x, r.y], ['ne', r.x + r.w, r.y], ['sw', r.x, r.y + r.d], ['se', r.x + r.w, r.y + r.d]]) { const [a, b] = P(x, y), c = svg('circle', { class: 'grip', cx: a, cy: b, r: 8 / view.k }, gTop); c.dataset.grip = h; }
   }
@@ -261,6 +268,7 @@ export function createFloor(root, on) {
     const start = ground(e), grip = e.target.dataset?.grip, nd = e.target.closest?.('.node'), rm = e.target.closest?.('.room');
     if (tool?.room) held = { room: inside(...start.map(half)) };
     else if (tool) held = null;
+    else if (grip === 'aim' || grip === 'wide') held = { cam: look.views.find((v) => v.on).i, grip };
     else if (grip) { const r = rooms.get(look.room).r; held = { size: r, grip }; }
     else if (nd) { const id = Number(nd.dataset.id); held = { ids: look.chosen?.has(id) ? [...look.chosen] : [id], lead: nodes.get(id).i, start, fresh: !look.chosen?.has(id) }; }
     else if (e.shiftKey) held = { marquee: start };
@@ -281,6 +289,11 @@ export function createFloor(root, on) {
     if (!held) { if (hover) hover = null; el.classList.add('drag'); view = { ...view, x: view.x + dx, y: view.y + dy }; down = e; return place(); }
     const p = ground(e);
     if (held.room) { held.now = between(held.room, inside(...p.map(half))); outline(held.now.x, held.now.y, held.now.w, held.now.d, measure(held.now.w, held.now.d)); }
+    else if (held.cam) {
+      const c = held.cam, was = pose(c), dx = p[0] - c.x, dy = p[1] - c.y, a = Math.round(bearing(dx, dy) / 5) * 5 % 360, far = Math.max(1, Math.min(60, half(Math.hypot(dx, dy))));
+      held.now = held.grip === 'wide' ? { angle: Math.max(10, Math.min(180, Math.round(apart(a, was.aim) / 2.5) * 5)) } : isRound(c) ? { reach: far } : { aim: a, reach: far };
+      on.pose(c.id, held.now);
+    }
     else if (held.marquee) { held.now = between(held.marquee, p); outline(held.now.x, held.now.y, held.now.w, held.now.d, ''); }
     else if (held.size) { held.now = sized(held.size, held.grip, p); outline(held.now.x, held.now.y, held.now.w, held.now.d, measure(held.now.w, held.now.d)); }
     else if (held.shift) {
@@ -296,6 +309,7 @@ export function createFloor(root, on) {
     if (!down) return; down = null; el.classList.remove('drag'); const h = held; held = null; drop();
     if (!h || !moved || e.type === 'pointercancel') { if (h && moved) setFloor(F, true); return; }
     if (h.room) { if (h.now?.w >= 1 && h.now.d >= 1) on.drawRoom(h.now); }
+    else if (h.cam) on.posed(h.cam.id, h.now);
     else if (h.marquee) on.choose(F.items.filter((i) => i.x >= h.now.x && i.x <= h.now.x + h.now.w && i.y >= h.now.y && i.y <= h.now.y + h.now.d).map((i) => i.id));
     else if (h.size) on.sizeRoom(h.size, h.now);
     else if (h.by && (h.by[0] || h.by[1])) h.shift ? on.moveRoom(h.shift, h.by, h.ids) : on.moveItems(h.ids, h.by);
