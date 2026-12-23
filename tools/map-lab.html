@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Development page: draws made-up companies of different sizes. ?n=300&down=3&theme=light -->
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Map lab</title>
+<link rel="stylesheet" href="../web/css/app.css"><style>body{display:grid}.stage{height:100vh}</style></head><body><div class="stage" id="s"></div>
+<script type="module">
+import { createMap } from '../web/js/map.js';
+import { index, evaluate, upstream, downstream } from '../web/js/model.js';
+import { company } from './company.js';
+const q = new URLSearchParams(location.search); document.documentElement.dataset.theme = q.get('theme') || 'dark';
+const doc = company(Number(q.get('n') || 300)); const ix = index(doc);
+const down = (q.get('down') || '1').split(',').map(Number);
+const ev = evaluate(ix, new Map(doc.systems.map((s) => [s.id, { state: down.includes(s.id) ? 'down' : 'up' }])));
+let sel = null;
+const paint = () => {
+  const lit = sel ? new Set([...upstream(ix, [sel]), ...downstream(ix, sel)]) : null;
+  const pairs = new Set(); if (lit) for (const n of doc.needs) if (lit.has(n.system_id) && lit.has(n.needs_id)) pairs.add(ix.systems.get(n.system_id).place_id + ':' + ix.systems.get(n.needs_id).place_id);
+  map.paint({ sel, lit, litPlaces: pairs, stopped: ev.cause, crowdHit: ev.groups, placeSub: (id) => { const n = doc.systems.filter((s) => s.place_id === id); const bad = n.filter((s) => ev.cause.has(s.id)).length; return bad ? { text: `${bad} of ${n.length} not working`, tone: 'down' } : { text: `${n.length} systems` }; },
+    of: (id) => { const s = ev.of.get(id).state; return { cls: s === 'down' ? 'down' : s === 'stopped' ? 'hit' : '', tone: s === 'down' ? 'down' : s === 'stopped' ? 'warn' : '', sub: s === 'down' ? 'Not answering' : s === 'stopped' ? 'Stopped' : '', dim: lit && !lit.has(id) }; } });
+};
+const t0 = performance.now();
+const map = createMap(document.getElementById('s'), { onSelect: (id) => { sel = id; paint(); }, onClear: () => { sel = null; paint(); }, onMoveSystem() {}, onMovePlace() {} });
+map.setDoc(ix); paint(); window.lab = { map, ix, ev, ms: performance.now() - t0, select: (id) => { sel = id; paint(); } };
+</script></body></html>

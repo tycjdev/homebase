@@ -1,0 +1,58 @@
+# Cutaway: three small services on one machine inside your company.
+#   cp .env.example .env   (then set CUTAWAY_DB_PASSWORD)
+#   docker compose up -d --build
+# Then open http://localhost:8090 and make the first account.
+name: cutaway
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cutaway
+      POSTGRES_USER: cutaway
+      POSTGRES_PASSWORD: ${CUTAWAY_DB_PASSWORD:?Set CUTAWAY_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cutaway -d cutaway"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    image: ${CUTAWAY_IMAGE:-cutaway}:${CUTAWAY_VERSION:-local}
+    build: .
+    restart: unless-stopped
+    command: ["web"]
+    env_file: .env
+    environment:
+      CUTAWAY_DATABASE_URL: postgresql+psycopg://cutaway:${CUTAWAY_DB_PASSWORD}@db:5432/cutaway
+    ports:
+      - "${CUTAWAY_BIND:-127.0.0.1}:${CUTAWAY_PORT:-8090}:8090"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Looks at your systems. It keeps going when nobody has the map open.
+  worker:
+    image: ${CUTAWAY_IMAGE:-cutaway}:${CUTAWAY_VERSION:-local}
+    build: .
+    restart: unless-stopped
+    command: ["worker"]
+    env_file: .env
+    environment:
+      CUTAWAY_DATABASE_URL: postgresql+psycopg://cutaway:${CUTAWAY_DB_PASSWORD}@db:5432/cutaway
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      # It has no page to ask, so look at when it last finished a round.
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/cutaway-worker') > 120)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  db-data:
