@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import func, select
 
-from homebase import demo_desk, demo_office
+from homebase import demo_agents, demo_desk, demo_office
 from homebase.config import get_settings
 from homebase.db import session_factory
 from homebase.models import (
@@ -463,7 +463,8 @@ def load(db, size: int = 0) -> None:
     past("r1", "down", "It didn't answer the ping", 24 * 5 + 3, 41, 11, ["Downtown tills", "Email"], ["Till computer"])
     past("fibre", "down", "It didn't answer the ping", 24 * 12 + 6, 73, 54, ["Email", "Payroll"], ["Firewall"])
     past("app", "warn", "Slow: took 3.4 seconds", 24 * 20, 35)
-    db.add(Checker(id=1, last_pass_at=now, azure_vms_at=now - timedelta(minutes=6), azure_costs_at=now - timedelta(hours=9)))
+    # A running checker may have made its row already.
+    db.merge(Checker(id=1, last_pass_at=now, azure_vms_at=now - timedelta(minutes=6), azure_costs_at=now - timedelta(hours=9)))
     sub = "00000000-0000-0000-0000-000000000000"
     for k, name, size_, power, month, last, extra in (
         ("web", "vm-web-01", "Standard_D4s_v5", "running", 103.18, 140.12, {}),
@@ -491,6 +492,7 @@ def load(db, size: int = 0) -> None:
         )
     db.flush()
     demo_desk.load(db, place, sup, S, staff, pw, now)
+    demo_agents.load(db, now)
     if size:
         _grow(db, size, place, sup, S, now)
     db.commit()

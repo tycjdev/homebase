@@ -13,7 +13,7 @@ from sqlalchemy import delete, text
 from homebase.config import get_settings
 from homebase.db import get_engine, session_factory
 from homebase.logging_setup import configure
-from homebase.models import Email, Gap, Incident, UserSession
+from homebase.models import AppUpdate, Email, Gap, Incident, UserSession
 from homebase.services import alerts, azure, checks, desks, probe
 
 log = logging.getLogger("homebase.worker")
@@ -29,6 +29,7 @@ def tidy(db) -> None:
     db.execute(delete(Incident).where(Incident.ended_at < now - KEEP))
     db.execute(delete(Gap).where(Gap.ended_at < now - KEEP))
     db.execute(delete(Email).where(Email.created_at < now - timedelta(days=90), Email.status != "queued"))
+    db.execute(delete(AppUpdate).where(AppUpdate.ended_at < now - KEEP))
     db.commit()
 
 
@@ -54,6 +55,18 @@ def desk_loop(run) -> None:
         _stop.wait(10)
 
 
+def demo_loop() -> None:
+    from homebase import demo_agents
+
+    while not _stop.is_set():
+        try:
+            with session_factory()() as db:
+                demo_agents.tick(db)
+        except Exception:
+            log.exception("demo loop error")
+        _stop.wait(3)
+
+
 def main() -> None:
     s = get_settings()
     configure(s.log_level, s.log_json)
@@ -69,6 +82,8 @@ def main() -> None:
     run = probe.run
     if s.demo_mode:
         from homebase.demo import answer as run
+
+        threading.Thread(target=demo_loop, daemon=True).start()
     threading.Thread(target=desk_loop, args=(run,), daemon=True).start()
     tidied = 0.0
     while not _stop.is_set():

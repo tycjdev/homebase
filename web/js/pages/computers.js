@@ -1,6 +1,7 @@
 // Every computer and device in one list: at a desk, in someone's bag or on the shelf.
 import { del, post, put } from '../api.js';
 import { day, h, icon, plural, toast } from '../dom.js';
+import { appsLine } from '../agents.js';
 import { ITEM, oldness, power } from '../office.js';
 import { S, canEdit, refresh } from '../state.js';
 import { confirm, dot, formDialog, table } from '../ui.js';
@@ -42,9 +43,9 @@ export function open(root) {
     body.replaceChildren(...(rows.length ? [table([
       { label: 'Name', main: true, cell: (i) => { const text = i.kind === 'desk' ? i.device : i.label; return i.floor_id ? h('a', { href: `#/floor/${i.floor_id}/${i.id}` }, text) : canEdit() ? h('button.link', { type: 'button', onclick: () => computerForm(i) }, text) : text; } }, { label: 'What', cell: (i) => (pc(i) ? 'Computer' : ITEM[i.kind]) },
       { label: 'Who has it', cell: (i) => (i.person_id ? h('a', { href: `#/people/${i.person_id}` }, i.person) : i.person || (isSpare(i) ? h('span.muted', {}, 'Spare') : '')) }, { label: 'Where', cell: place }, { label: 'Model', cell: (i) => [i.maker, i.model].filter(Boolean).join(' ') },
-      { label: 'Now', cell: (i) => { const p = power(i); return ['on', 'off'].includes(p) ? h('span.st', {}, dot(p === 'on' ? 'ok' : 'grey'), p === 'on' ? 'On' : 'Off') : ''; } }, { label: 'Warranty', cell: (i) => i.warranty_until && h('span', { class: { ended: 'bad', soon: 'warnt' }[oldness(i)] }, `${day(i.warranty_until)}${oldness(i) === 'ended' ? ', ended' : ''}`) },
+      { label: 'Now', cell: (i) => { const p = power(i); return ['on', 'off'].includes(p) ? h('span.st', {}, dot(p === 'on' ? 'ok' : 'grey'), p === 'on' ? 'On' : 'Off') : ''; } }, !S.office.names_hidden && { label: 'Apps', cell: (i) => pc(i) && appsLine(i) }, { label: 'Warranty', cell: (i) => i.warranty_until && h('span', { class: { ended: 'bad', soon: 'warnt' }[oldness(i)] }, `${day(i.warranty_until)}${oldness(i) === 'ended' ? ', ended' : ''}`) },
       { label: '', cell: (i) => canEdit() && isSpare(i) && h('button.small', { type: 'button', onclick: () => swapForm({ spare: i }) }, 'Put on a desk') },
-    ], rows.slice(0, shown), { label: 'Computers and devices', onOpen: go }), rows.length > shown && h('p', { style: 'text-align:center;margin-top:16px' }, h('button', { type: 'button', onclick: () => { shown += 200; draw(); } }, 'Show more'))].filter(Boolean) : [h('div.empty', {}, h('h2', {}, 'Nothing here'), h('p', {}, t ? `Nothing matches "${keep.q.trim()}".` : { spare: 'No spares on the shelf.', old: 'Every warranty is fine.' }[keep.show] || 'Computers you put on the floor plan show up here by themselves.'))]));
+    ].filter(Boolean), rows.slice(0, shown), { label: 'Computers and devices', onOpen: go }), rows.length > shown && h('p', { style: 'text-align:center;margin-top:16px' }, h('button', { type: 'button', onclick: () => { shown += 200; draw(); } }, 'Show more'))].filter(Boolean) : [h('div.empty', {}, h('h2', {}, 'Nothing here'), h('p', {}, t ? `Nothing matches "${keep.q.trim()}".` : { spare: 'No spares on the shelf.', old: 'Every warranty is fine.' }[keep.show] || 'Computers you put on the floor plan show up here by themselves.'))]));
   }
   draw(); return { update: draw };
 }

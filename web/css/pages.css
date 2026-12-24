@@ -207,3 +207,9 @@ input[type=file]{padding:7px 9px!important}
 .box.list{padding:5px 16px}.box.list .item,.box.list .change{padding-inline:4px}
 .demo{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px dashed var(--trace);border-radius:11px;padding:9px 13px;margin-top:10px;font-size:13px}.demo button{flex:none}
 input[type=file]::file-selector-button{font:inherit;font-weight:500;color:var(--ink);background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin-right:12px;cursor:pointer}
+
+/* apps on computers */
+.ticks{display:grid;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:11px;margin-top:8px}label.tick{display:flex;gap:11px;align-items:flex-start;padding:9px 13px;cursor:pointer;font-weight:500}.ticks .tick+.tick{border-top:1px solid var(--line)}.ticks .tick:hover{background:var(--hover)}label.tick input{margin-top:4px;flex:none}label.tick small{display:block;color:var(--ink2);font-weight:400;font-size:13px}.dbody>label.tick{padding:12px 0 0}
+.cmd{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin:8px 0 10px;font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.item.upd{align-items:center}.item.upd>span:first-child{flex:1;min-width:0}.item.upd button{flex:none}
+h2.below{margin:26px 0 10px}.phead.below{margin:26px 0 12px;align-items:center}.phead.below input{width:240px}small.sub2{display:block;max-width:46ch;white-space:normal}

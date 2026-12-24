@@ -13,6 +13,7 @@ COPY backend/homebase ./homebase
 COPY backend/migrations ./migrations
 RUN pip install -c constraints.txt .
 COPY web ./web
+COPY agent ./agent
 COPY deploy/entrypoint.sh /usr/local/bin/homebase-entrypoint
 RUN chmod +x /usr/local/bin/homebase-entrypoint
 USER homebase

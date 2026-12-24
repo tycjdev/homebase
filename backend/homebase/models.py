@@ -39,6 +39,7 @@ TICKET_KINDS = ("problem", "request")
 TICKET_STATES = ("new", "doing", "waiting", "solved")
 PRIORITIES = ("urgent", "normal", "low")
 WORK_STATES = ("draft", "asked", "approved", "refused", "done", "undone")
+UPDATE_STATES = ("waiting", "running", "done", "failed", "cancelled")
 GOALS = {"urgent": 4, "normal": 16, "low": 40}  # working hours
 CHECK_KINDS = ("http", "tcp", "ping", "cert")
 CHECK_STATES = ("none", "up", "warn", "down")
@@ -65,6 +66,9 @@ class Org(Base):
     anchor: Mapped[str | None] = mapped_column(String(300))
     # People who can only look don't see who sits where.
     hide_names: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # New computers join with this key. It only works until the time below.
+    agent_key_hash: Mapped[str | None] = mapped_column(String(64))
+    agent_key_until: Mapped[datetime | None] = _when()
     # When someone is there to help. Promised times only count these hours.
     timezone: Mapped[str] = mapped_column(String(60), default="UTC", server_default="UTC")
     open_from: Mapped[int] = mapped_column(Integer, default=8, server_default="8")
@@ -570,3 +574,68 @@ class WorkSystem(Base):
 
     work_id: Mapped[int] = mapped_column(ForeignKey("work.id", ondelete="CASCADE"), primary_key=True)
     system_id: Mapped[int] = mapped_column(ForeignKey("systems.id", ondelete="CASCADE"), primary_key=True, index=True)
+
+
+class Agent(Base):
+    """The small program on a company computer that says what is installed there.
+
+    It is tied to a computer on the list by its name only, so swapping computers between desks needs nothing extra.
+    """
+
+    __tablename__ = "agents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    machine: Mapped[str] = mapped_column(String(160), unique=True)  # the same after a reinstall of the agent
+    host: Mapped[str] = mapped_column(String(80))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    version: Mapped[str | None] = mapped_column(String(20))
+    os: Mapped[str | None] = mapped_column(String(80))
+    maker: Mapped[str | None] = mapped_column(String(80))
+    model: Mapped[str | None] = mapped_column(String(120))
+    serial: Mapped[str | None] = mapped_column(String(80))
+    ram_gb: Mapped[int | None] = mapped_column(Integer)
+    disk_gb: Mapped[int | None] = mapped_column(Integer)
+    disk_free_gb: Mapped[int | None] = mapped_column(Integer)
+    can_update: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    needs_restart: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    scan_wanted: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    first_at: Mapped[datetime] = _when(server_default=func.now())
+    seen_at: Mapped[datetime | None] = _when()
+    scanned_at: Mapped[datetime | None] = _when()
+
+
+class AgentApp(Base):
+    """An app on one computer. Only those with a package can be updated from here."""
+
+    __tablename__ = "agent_apps"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("agents.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    version: Mapped[str | None] = mapped_column(String(80))
+    publisher: Mapped[str | None] = mapped_column(String(160))
+    package: Mapped[str | None] = mapped_column(String(160), index=True)
+    latest: Mapped[str | None] = mapped_column(String(80))  # nothing when it is up to date
+
+
+class AppUpdate(Base):
+    """Someone asked for one app on one computer to be updated."""
+
+    __tablename__ = "app_updates"
+    __table_args__ = (
+        CheckConstraint(_in("state", UPDATE_STATES), name="state_valid"),
+        Index("uq_app_update_open", "agent_id", "package", unique=True, postgresql_where=text("state in ('waiting', 'running')")),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_id: Mapped[int] = mapped_column(ForeignKey("agents.id", ondelete="CASCADE"), index=True)
+    package: Mapped[str] = mapped_column(String(160))
+    name: Mapped[str] = mapped_column(String(200))
+    from_version: Mapped[str | None] = mapped_column(String(80))
+    to_version: Mapped[str] = mapped_column(String(80))
+    state: Mapped[str] = mapped_column(String(10), default="waiting", server_default="waiting")
+    asked_by: Mapped[str] = mapped_column(String(120))
+    asked_at: Mapped[datetime] = _when(server_default=func.now(), index=True)
+    started_at: Mapped[datetime | None] = _when()
+    ended_at: Mapped[datetime | None] = _when()
+    message: Mapped[str | None] = mapped_column(String(300))

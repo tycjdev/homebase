@@ -7,6 +7,7 @@ from fastapi import APIRouter, Response
 from pydantic import Field, field_validator
 from sqlalchemy import delete, func, select
 
+from homebase.api import agents
 from homebase.api.common import In, Name, Text, commit, fetch, field_error
 from homebase.api.floors import names_hidden
 from homebase.auth import DB, Editor, Viewer
@@ -72,6 +73,7 @@ def status(who: Viewer, db: DB) -> dict:
             "waiting": waiting,
         },
         "tickets": [] if names_hidden(db, who) else helpdesk.open_work(db, now),
+        "agents": [] if names_hidden(db, who) else agents.summary(db),
     }
 
 

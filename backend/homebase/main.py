@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from homebase import __version__, errors
-from homebase.api import account, floors, map, more, stock, tickets, watch, work
+from homebase.api import account, agents, floors, map, more, stock, tickets, watch, work
 from homebase.config import get_settings
 from homebase.context import request_id_var
 from homebase.db import session_factory
@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
             log.info("request", extra={"request_id": rid, "method": request.method, "path": request.url.path, "status": r.status_code, "ms": ms})
         return r
 
-    for m in (account, map, floors, watch, tickets, work, stock, more):
+    for m in (account, map, floors, watch, tickets, work, stock, agents, more):
         app.include_router(m.router, prefix=API)
 
     @app.get("/health", include_in_schema=False)
@@ -73,6 +73,11 @@ def create_app() -> FastAPI:
         @app.get("/", include_in_schema=False)
         def index():
             return FileResponse(web / "index.html", headers={"cache-control": "no-cache"})
+
+        @app.get("/agent.ps1", include_in_schema=False)
+        def agent_script():
+            """The program for company computers. It holds no secrets, so anyone may read it."""
+            return FileResponse(web.parent / "agent" / "homebase-agent.ps1", media_type="text/plain", headers={"cache-control": "no-cache"})
 
         @app.get("/favicon.ico", include_in_schema=False)
         def favicon():

@@ -1,6 +1,7 @@
 // The panel beside the floor plan.
 import { day, daysLeft, h, icon, plural, when } from './dom.js';
 import { ITEM, ROOM, counts, cutBy, cutOff, ev, linked, nameOf, oldness, pluggedInto, power, roomOf, seated, trying, wayOut } from './office.js';
+import { agentOf } from './agents.js';
 import { ticketLine, ticketsAbout, openTickets } from './helpdesk.js';
 import { swapForm, isSpare } from './pages/computers.js';
 import { spread } from './model.js';
@@ -95,7 +96,7 @@ export function manyPanel(list, { onTurn, onRemove, onMany }) {
 const POWER = { on: ['ok', 'The computer is on', ''], off: ['grey', 'The computer is off', 'Or its firewall ignores our question. Either way, no alarm is raised.'], unknown: ['grey', "We can't tell if it's on", 'The first look is on its way, or the checker is quiet.'] };
 export function itemPanel(i, x) {
   const { f, edit, onEdit, onRack, onRemove, onTurn, onFind } = x;
-  const r = roomOf(f, i), sup = S.ix.suppliers.get(i.supplier_id), cut = cutBy(i), p = power(i), seen = S.status?.desks?.[i.id]?.seen, link = linked(i), old = oldness(i), left = i.warranty_until ? daysLeft(i.warranty_until) : null, way = wayOut(i), person = i.kind === 'desk' && i.person_id && S.people.find((p) => p.id === i.person_id);
+  const r = roomOf(f, i), sup = S.ix.suppliers.get(i.supplier_id), cut = cutBy(i), p = power(i), seen = S.status?.desks?.[i.id]?.seen, link = linked(i), old = oldness(i), left = i.warranty_until ? daysLeft(i.warranty_until) : null, way = wayOut(i), agent = i.kind === 'desk' && agentOf(i), person = i.kind === 'desk' && i.person_id && S.people.find((p) => p.id === i.person_id);
   const st = cut != null ? ['warn', trying().size ? 'It would lose the network' : 'It lost the network', trying().size ? 'This is only a try-out.' : `${S.ix.systems.get(cut)?.name} isn't answering.`] : link ? [TONE[link.state], TAG[link.state], ''] : i.kind === 'desk' ? (i.device ? POWER[p] || ['grey', 'Nobody can tell if it is on', 'Fill in its IP address to see that here.'] : seated(i) ? ['grey', 'No computer filled in', ''] : ['ok', 'This desk is free', i.outlet ? `Wall socket ${i.outlet} is ready${way.length ? ', and it is already connected' : ''}.` : '']) : p === 'on' ? ['ok', 'It answers', ''] : p === 'off' ? ['warn', "It isn't answering", 'It may be switched off or asleep.'] : null;
   return [
     edit ? null : back(f),
@@ -110,6 +111,7 @@ export function itemPanel(i, x) {
       i.switch_id && h('a.manage', { href: `#/floor/${f.id}?switch=${i.switch_id}` }, `Everyone on ${S.ix.systems.get(i.switch_id)?.name}`)],
     [i.device, i.maker, i.model, i.serial, i.os, i.ip, i.warranty_until, i.supplier_id].some(Boolean) && [head(i.kind === 'desk' ? 'Computer' : 'Details'), h('dl', {}, row('Name', S.office.names_hidden ? '' : i.device), row('Maker', i.maker), row('Model', i.model), row('Runs', i.os), row('Address', i.ip, copyBtn(i.ip, 'address')), row('Serial number', i.serial, i.serial && copyBtn(i.serial, 'serial number')),
       row('Warranty', left != null && h('span', { class: { ended: 'bad', soon: 'warnt' }[old] }, `${day(i.warranty_until)}${left < 0 ? ', ended' : left < 60 ? `, ${plural(left, 'day')} left` : ''}`)), row('Supplier', sup && h('a', { href: `#/suppliers?id=${sup.id}` }, sup.name)), row('Call', sup?.phone && h('a', { href: tel(sup.phone) }, sup.phone), sup?.phone && copyBtn(sup.phone, 'number')))],
+    agent && h('div.list', {}, line(`#/apps/${agent.id}`, agent.behind ? 'warn' : 'ok', 'Installed apps', !agent.scanned ? 'The first list is on its way' : agent.behind ? `${plural(agent.behind, 'app')} to update` : 'All up to date')),
     i.notes && [head('Notes'), h('p.pre', {}, i.notes)],
     i.system_id && h('div.stack', {}, h('a.btn', { href: `#/map/${i.system_id}` }, `${S.ix.systems.get(i.system_id)?.name} on the map`)),
     !edit && h('div.stack', {}, canEdit() && i.kind === 'desk' && S.office.loose.some(isSpare) && h('button', { type: 'button', onclick: () => swapForm({ desk: i }) }, i.device ? 'Swap the computer for a spare' : 'Put a spare computer here'), h('button', { type: 'button', onclick: onFind }, 'Show it up close')),

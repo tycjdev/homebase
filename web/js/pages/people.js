@@ -21,7 +21,7 @@ export function open(root, rest) {
     submit: (v) => { if (!v.password) { if (!p.can_sign_in) return Promise.reject(Object.assign(new Error(''), { fields: { password: 'This is needed.' } })); delete v.password; } return patch(`/users/${p.id}`, v); }, done: async () => { await refresh(); toast('Saved'); } });
   const left = (p) => confirm(`Did ${p.name} leave the company?`, 'Their desk, licences and sign-in come free. Their old tickets stay. You can undo this later by marking them as back, but the desk and licences have to be given again.', 'Yes, they left', async () => {
     const r = await post(`/people/${p.id}/left`); await refresh(); loadLicences();
-    dialog(`${p.name} has left`, h('div.dbody', {}, h('p', {}, 'Free again:'), h('ul.plain', {}, h('li', {}, r.desks.length ? `Desk ${listed(r.desks)}` : 'No desk'), h('li', {}, plural(r.licences, 'licence seat')), h('li', {}, r.computers.length ? `Collect or check: ${listed(r.computers)}` : 'No computer to collect')), h('p.muted', { style: 'margin-top:12px' }, 'Also close their accounts in your other systems, such as email. Homebase only looks, so it cannot do that for you.'), h('div.dfoot')));
+    dialog(`${p.name} has left`, h('div.dbody', {}, h('p', {}, 'Free again:'), h('ul.plain', {}, h('li', {}, r.desks.length ? `Desk ${listed(r.desks)}` : 'No desk'), h('li', {}, plural(r.licences, 'licence seat')), h('li', {}, r.computers.length ? `Collect or check: ${listed(r.computers)}` : 'No computer to collect')), h('p.muted', { style: 'margin-top:12px' }, 'Also close their accounts in your other systems, such as email. Homebase cannot do that for you.'), h('div.dfoot')));
   });
 
   function listing() {

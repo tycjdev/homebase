@@ -22,10 +22,11 @@ Homebase runs on one machine inside your company. It is made for one to five IT 
 **Keep it straight**
 
 - **One list of people** behind desks, computers, licences and tickets. When someone leaves, their desk and seats come free in one click.
+- **See what is installed.** A small agent on each Windows computer lists its apps and which are out of date. Update one computer or all of them from one page, and see how each went.
 - **Try it first.** Click any system and see what would stop if it did, without touching anything.
 - **Look back.** Drag the timeline to see what the map looked like at 5 PM yesterday.
 
-**It only watches.** There is no restart, stop or change button, and it never stores the passwords of your systems.
+**It watches, with one exception.** There is no restart or stop button for your systems, and it never stores their passwords. The one thing it can change is an app on a Windows computer that has the Homebase agent: IT can ask for an update of something already installed. The agent can't run commands or install new apps, and it can be set to only look.
 
 | | |
 | --- | --- |
@@ -61,7 +62,7 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 ## Guides
 
 - [Using Homebase](docs/guide.md): your first map in 15 minutes
-- [Installing it for a company](docs/install.md): HTTPS, email alerts, Azure
+- [Installing it for a company](docs/install.md): HTTPS, email alerts, Azure, the agent
 - [Looking after it](docs/operations.md): backup, restore, updates, lost passwords
 
 ## Good to know
@@ -70,6 +71,7 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 - It can only check what its own machine can reach. A branch on a separate network needs a network link.
 - Connections between systems are entered by people or a spreadsheet. Nothing is guessed. When a system works although something it "needs" is down, Homebase says the map may be wrong.
 - When the checker stops or loses its own connection, the map says it can't tell instead of showing everything green or red.
+- The agent is for Windows and updates apps that winget, Windows' own installer, knows. Other apps are listed with their version. Windows updates themselves are left to Windows.
 - Azure is the only cloud it reads by itself. Systems in other clouds can be added by hand and checked like any other.
 
 ## How it is built
@@ -79,6 +81,7 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 | `web/` | The page | Plain JavaScript modules and SVG, no build step |
 | `backend/homebase` | Sign-in, the map, tickets, who is affected | Python, FastAPI, SQLAlchemy |
 | `backend/homebase/worker.py` | The checker: tests systems, reads Azure, sends alerts | The same Python code, run as its own service |
+| `agent/` | Reports installed apps and updates them | One PowerShell script you can read |
 | Database | The map, its history and its people | PostgreSQL |
 
 Run the tests with an empty Postgres database in `HOMEBASE_DATABASE_URL`:

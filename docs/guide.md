@@ -76,6 +76,25 @@ Before you touch a real system, open **Changes**, then *Plan a change*. Pick wha
 - **Licences** shows seats used, cost and the date each one renews.
 - **People** is one list for desks, tickets and licences. When someone leaves, *They left* frees their desk and seats, closes their sign-in and tells you which computer to collect.
 
+## Apps on every computer
+
+*Equipment*, then **Apps**, shows what is installed on the computers that have the Homebase agent.
+
+- **To update** lists the apps with a newer version and the computers that are behind. *Update* lets you pick the computers. Try one first, then the rest.
+- **All apps** answers "who still has this?". Click an app for its computers and versions.
+- **Updates** shows how each one went, and says in plain words why one failed.
+
+Click a computer's name for everything on it, its disk space and *Check now*.
+
+What to expect:
+
+- The agent asks for work every five minutes, so an update starts within that time, or when the computer is next on. After a week it is dropped.
+- An open app may be closed by its own installer, or the update fails and says so. Nobody at the computer is warned first, so tell people or do it after hours.
+- Asking for an update accepts that app's licence terms on that computer.
+- Apps without a *Newest* version are not known to winget, or someone installed them only for themselves. Update those the usual way.
+
+A computer that is on this page but not on your list has a button to add it. The agent fills in the maker, model, serial number and Windows version when they are empty, and never changes what someone wrote.
+
 ## What if it stops?
 
 Click a system, then *Try it on the map*. Everything that would stop turns amber and the headline says who would notice. Nothing real is touched.
@@ -94,7 +113,7 @@ A plan never changes the real map. When the work is done, update the real one by
 
 ## Who can do what
 
-| | Ask IT | Look at everything | Tickets, map, floor plans | Approve changes, settings, sign-ins |
+| | Ask IT | Look at everything | Tickets, map, floor plans, app updates | Approve changes, settings, sign-ins, agents |
 | --- | --- | --- | --- | --- |
 | Staff | Yes | | | |
 | Can look | Yes | Yes | | |

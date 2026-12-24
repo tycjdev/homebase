@@ -19,6 +19,29 @@ homebase.yourcompany.internal {
 
 Then set `HOMEBASE_BASE_URL=https://homebase.yourcompany.internal` in `.env` and run `docker compose up -d`. Leave `HOMEBASE_BIND` at `127.0.0.1`.
 
+## The agent on Windows computers
+
+The agent tells Homebase what is installed and updates apps when IT asks. It needs the HTTPS address from above, and Windows 10 or 11.
+
+1. In Homebase open *Equipment*, *Apps*, then *Set up a computer*. You get one line that works for seven days, on any number of computers.
+2. On the computer, open PowerShell as administrator and paste it. The computer shows up within a minute or two.
+3. For many computers, run the same line with the tool you already use, such as Group Policy or Intune. It must run as administrator or as the system account.
+
+With Caddy's `tls internal` the computers must trust Caddy's root certificate first. Otherwise the line stops with a certificate error. Don't switch that check off: it is what proves the computer talks to your Homebase.
+
+What it puts on the computer: the script and its settings in `C:\Program Files\Homebase Agent`, and a scheduled task called *Homebase Agent* that runs as the system account every five minutes. It opens no port.
+
+- **See what it sends** before you install it, on any computer: download `https://your-homebase/agent.ps1`, read it, and run it with `-Show`. Nothing is sent.
+- **Only look:** add `-LookOnly` to the line, or tick it in Homebase. That computer then refuses updates, whatever Homebase asks.
+- **Newer agent:** run a new line. The computer stays the same one in Homebase.
+- **Remove it,** as administrator:
+
+```powershell
+& "$env:ProgramFiles\Homebase Agent\homebase-agent.ps1" -Uninstall
+```
+
+Whoever can sign in to Homebase as IT can update apps on these computers, and the agent installs what the winget catalog offers. Give edit rights only to people who may do that. Whoever controls the Homebase machine controls the script new computers download, so look after that machine like any other admin machine.
+
 ## Alert emails
 
 Fill in the `HOMEBASE_SMTP_` lines in `.env` and run `docker compose up -d`. In *Settings*, *Send me a test* tells you if it works. Each person chooses under their own account whether they get alerts.

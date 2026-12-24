@@ -9,11 +9,11 @@ import { signIn, setUp } from './pages/enter.js';
 const PAGES = {
   map: ['Map', () => import('./pages/map.js')], floor: ['Floor plan', () => import('./pages/floor.js')], tickets: ['Tickets', () => import('./pages/tickets.js')], guides: ['Guides', () => import('./pages/guides.js')],
   work: ['Changes', () => import('./pages/work.js')], plans: ['Plans', () => import('./pages/plans.js')], systems: ['Systems', () => import('./pages/systems.js')], computers: ['Computers', () => import('./pages/computers.js')],
-  licences: ['Licences', () => import('./pages/licences.js')], suppliers: ['Suppliers', () => import('./pages/suppliers.js')], azure: ['Azure', () => import('./pages/azure.js')], people: ['People', () => import('./pages/people.js')], uses: ['What they use', () => import('./pages/uses.js')],
+  apps: ['Apps', () => import('./pages/apps.js')], licences: ['Licences', () => import('./pages/licences.js')], suppliers: ['Suppliers', () => import('./pages/suppliers.js')], azure: ['Azure', () => import('./pages/azure.js')], people: ['People', () => import('./pages/people.js')], uses: ['What they use', () => import('./pages/uses.js')],
   history: ['History', () => import('./pages/history.js')], import: ['Import', () => import('./pages/import.js')], settings: ['Settings', () => import('./pages/settings.js')], help: ['Ask IT', () => import('./pages/help.js')],
 };
 // The menu has few words on it. Pages that belong together share one, and show as a second row.
-const MENU = [['Map', 'map'], ['Floor plan', 'floor'], ['Tickets', 'tickets', 'guides'], ['Changes', 'work', 'plans'], ['Equipment', 'systems', 'computers', 'licences', 'suppliers', 'azure'], ['People', 'people', 'uses'], ['History', 'history']];
+const MENU = [['Map', 'map'], ['Floor plan', 'floor'], ['Tickets', 'tickets', 'guides'], ['Changes', 'work', 'plans'], ['Equipment', 'systems', 'computers', 'apps', 'licences', 'suppliers', 'azure'], ['People', 'people', 'uses'], ['History', 'history']];
 const root = $('#app');
 let page = null, name = '', shell = null;
 
@@ -103,7 +103,7 @@ function chrome() {
   const at = name === 'import' ? 'systems' : name, group = MENU.find(([, ...p]) => p.includes(at)), sub = $('#sub', shell), many = group?.length > 2;
   shell.querySelectorAll('#nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.pages.split(' ').includes(at)));
   sub.hidden = !many || shell.querySelector('main').classList.contains('planedit');
-  if (many && !sub.hidden) { const key = `${at}|${count.azure[0]}`; if (sub.dataset.key !== key) { sub.dataset.key = key; sub.replaceChildren(...group.slice(1).filter((p) => p !== 'uses' || !S.office.names_hidden).map((p) => { const b = h('b.count', { hidden: true }), a = h('a', { href: `#/${p}` }, PAGES[p][0], b); a.toggleAttribute('aria-current', p === at); if (p === 'azure') badge(b, p); return a; })); } }
+  if (many && !sub.hidden) { const key = `${at}|${count.azure[0]}`; if (sub.dataset.key !== key) { sub.dataset.key = key; sub.replaceChildren(...group.slice(1).filter((p) => !['uses', 'apps'].includes(p) || !S.office.names_hidden).map((p) => { const b = h('b.count', { hidden: true }), a = h('a', { href: `#/${p}` }, PAGES[p][0], b); a.toggleAttribute('aria-current', p === at); if (p === 'azure') badge(b, p); return a; })); } }
 }
 
 export const go = (hash) => { location.hash = hash; };
