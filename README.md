@@ -38,6 +38,7 @@ Homebase runs on one machine inside your company. It is made for one to five IT 
 You need a machine with [Docker](https://docs.docker.com/get-docker/).
 
 ```sh
+git clone https://github.com/tycjdev/homebase.git && cd homebase
 cp .env.example .env        # then put a long password behind HOMEBASE_DB_PASSWORD
 docker compose up -d --build
 ```
