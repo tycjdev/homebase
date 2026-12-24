@@ -118,10 +118,12 @@ try:
     ok("it says who is affected", bool(mails) and "Orders" in mails[0] and "12 people" in mails[0])
     mine = lambda: [t for t in c.get("/tickets").json()["tickets"] if t["outage"] and t["system_id"] == sid]
     ok("one ticket opened by itself", len(mine()) == 1)
+    tid = mine()[0]["id"]
     svc = service()
     t = wait(lambda: state() == "up", 60); ok(f"started again, it clears itself ({t} s)", t is not None)
     t = wait(lambda: len(mails) == 2, 60); ok("one email says it works again", t is not None)
-    ok("the ticket says it answers again", bool(mine()) and mine()[0]["back_at"] is not None)
+    left = c.get(f"/tickets/{tid}").json()
+    ok("nobody had taken the ticket, so it closed itself", left["status"] == "solved" and left["back_at"] is not None)
 
     v = httpx.Client(base_url=BASE + "/api", timeout=30)
     ok("a viewer can be added", call("POST", "/users", {"name": "Vi", "email": "vi@example.com", "role": "viewer", "password": pw}).status_code == 201)

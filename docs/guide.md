@@ -60,7 +60,7 @@ Everything is saved as you go. Ctrl+Z takes back your last steps, up to 40, unti
 
 **From people.** Staff who can sign in get one simple page: say what is broken or needed, add a picture, follow what happens. While they type, matching guides come up. When something is down that touches them, the page says so first, and *I have this too* joins them to it instead of making another ticket.
 
-**From the map.** When a system stops answering, a ticket opens by itself with what was seen, who is affected, where the machine stands and the supplier's number. When it answers again the ticket says so. Mark it solved, and everyone who joined hears it.
+**From the map.** When a system stops answering, a ticket opens by itself with what was seen, who is affected, where the machine stands and the supplier's number. If it answers again before anyone took the ticket, the ticket closes itself. If someone is working on it, it says the system is back and waits for them to mark it solved. Everyone who joined hears it.
 
 **Working on one.** *I take it* puts your name on it. *Only IT can read this* makes a private note. *Wait for their answer* stops the clock, and it starts again when they write back. Late is counted in working hours only. Set those, and how fast each kind should be solved, in **Settings**.
 
