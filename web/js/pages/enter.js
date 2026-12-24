@@ -45,5 +45,5 @@ export function setUp(root, next) {
   frame(root, 'Set up your map', 'You are the first one here, so you become the admin.', form([
     { name: 'company', label: 'Company name', required: true, max: 80 }, { name: 'name', label: 'Your name', required: true, max: 120, autocomplete: 'name' },
     { name: 'email', label: 'Your email', type: 'email', required: true, autocomplete: 'username' }, { name: 'password', label: 'Choose a password', type: 'password', autocomplete: 'new-password', hint: 'At least 10 characters.' },
-  ], 'Start my map', (v) => post('/setup', v), next));
+  ], 'Start my map', (v) => post('/setup', { ...v, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }), next));
 }

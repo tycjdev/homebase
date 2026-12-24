@@ -1,24 +1,36 @@
 <p align="center"><img src="web/img/icon.svg" width="84" alt=""></p>
 <h1 align="center">Cutaway</h1>
-<p align="center"><b>A live map of everything your company's IT runs on.</b><br>What you have, what is broken, who is affected and what it costs, on one screen anyone can read.</p>
+<p align="center"><b>See inside your company's IT.</b><br>One live map of every system, desk and camera, with the tickets and changes that belong to them.</p>
 
 ![The map with one till not answering](docs/img/map.jpg)
 
 Cutaway runs on one machine inside your company. It is made for one to five IT people looking after roughly 10 to 300 systems.
 
+**See it**
+
 - **One look says it.** "Riverside tills aren't working. 9 people and customers affected." The technical details are one click deeper.
+- **Go inside the office.** A floor plan with every desk, computer, printer and server rack. See who is on, where someone sits, and who goes dark if a switch dies. In 3D or flat.
+- **See what your cameras see.** Pick one direction or all around, drag to aim it, and the plan shows what is covered and which doors nobody watches. Walls block the view.
+- **All the facts in one place.** Addresses, cores, disk, serial numbers, warranty, supplier, support number and cost. Azure machines and their real costs are read by themselves.
+
+**Fix it**
+
+- **Tickets that open themselves.** A switch stops answering, and a ticket is there with the rack slot, the 27 people who lost the network and the supplier's number.
+- **Ten calls, one ticket.** Staff get one simple page. If the network is down it says so first, and they join the ticket that is already open.
+- **Changes with a yes.** Say what you will touch and see what it could stop before anyone approves it. Alarms stay quiet during approved work.
+
+**Keep it straight**
+
+- **One list of people** behind desks, computers, licences and tickets. When someone leaves, their desk and seats come free in one click.
 - **Try it first.** Click any system and see what would stop if it did, without touching anything.
-- **Go inside the office.** A floor plan with every desk, computer, printer and server rack. See who is on, where someone sits, which switch port they use, and who goes dark if a switch dies.
-- **3D or 2D.** One click changes any map or floor between the angled view and a flat plan.
-- **All the facts in one place.** IP address, cores, RAM, disk, maker, serial number, supplier, support number, support end date and cost.
-- **It keeps watching.** Web pages, ports, ping and certificates. One email per problem, not one per machine, and one more when it works again.
-- **Azure included.** Reads your virtual machines and their real costs. Read-only.
-- **Plan a change on a copy.** See what a second internet line would cost and what it would protect.
 - **Look back.** Drag the timeline to see what the map looked like at 5 PM yesterday.
 
 **It only watches.** There is no restart, stop or change button, and it never stores the passwords of your systems.
 
-![Inside the head office: every desk, who is on, and the server room](docs/img/floor.jpg)
+| | |
+| --- | --- |
+| ![Who lost the network when a switch stopped](docs/img/floor.jpg) | ![What the cameras can and cannot see](docs/img/cameras.jpg) |
+| ![A ticket that opened by itself](docs/img/ticket.jpg) | ![The page for everyone outside IT](docs/img/help.jpg) |
 
 ## Start it
 
@@ -40,7 +52,11 @@ docker compose run --rm web demo
 docker compose up -d --build
 ```
 
-Sign in as `andrea@tycjdev.example` with `Cutaway-demo-1`. Nothing in it is real: people, machines and checks are all invented. To start over with your own company, run `docker compose down -v` (this erases the made-up one) and set the demo mode back to `false`.
+Sign in as `andrea@tycjdev.example` with `Cutaway-demo-1` (admin). With the same password, `marcus@tycjdev.example` works in IT, `priya@tycjdev.example` can only look, and `grace@tycjdev.example` sees what everyone outside IT sees.
+
+Then make something break: click **Engineering switch** on the map and press **Make it stop**. Ten seconds later the desks go dark on the floor plan, a ticket opens, and Grace's page says the network is down.
+
+Nothing in it is real: people, machines and checks are all invented. To start over with your own company, run `docker compose down -v` (this erases the made-up one) and set the demo mode back to `false`.
 
 ## Guides
 
@@ -50,6 +66,7 @@ Sign in as `andrea@tycjdev.example` with `Cutaway-demo-1`. Nothing in it is real
 
 ## Good to know
 
+- It is made for a small IT team that wants one place, not for a company with separate teams for every process.
 - It can only check what its own machine can reach. A branch on a separate network needs a network link.
 - Connections between systems are entered by people or a spreadsheet. Nothing is guessed. When a system works although something it "needs" is down, Cutaway says the map may be wrong.
 - When the checker stops or loses its own connection, the map says it can't tell instead of showing everything green or red.
@@ -60,7 +77,7 @@ Sign in as `andrea@tycjdev.example` with `Cutaway-demo-1`. Nothing in it is real
 | Part | What it does | Made with |
 | --- | --- | --- |
 | `web/` | The page | Plain JavaScript modules and SVG, no build step |
-| `backend/cutaway` | Sign-in, the map, who is affected | Python, FastAPI, SQLAlchemy |
+| `backend/cutaway` | Sign-in, the map, tickets, who is affected | Python, FastAPI, SQLAlchemy |
 | `backend/cutaway/worker.py` | The checker: tests systems, reads Azure, sends alerts | The same Python code, run as its own service |
 | Database | The map, its history and its people | PostgreSQL |
 

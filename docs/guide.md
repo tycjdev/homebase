@@ -4,7 +4,7 @@
 
 1. **Bring in what you have.** *Add*, then *Many, from a spreadsheet*. Any Excel or CSV list with a name column works. You see what will happen to each row before anything is saved. No list? *Add*, then *A system*. Only the name is needed.
 2. **Say what needs what.** Click a system, then *Change* next to *It needs*. List the things that would stop it. If two things back each other up, such as two internet lines, mark them as backups of each other.
-3. **Say what people use.** On *People*, add things by the name people say: Email, Payroll, the online shop. Pick the systems they run on and who uses them. This is what turns "10.0.0.20 is down" into "Shared files aren't working, 54 people affected".
+3. **Say what people use.** On *People*, then *What they use*, add things by the name people say: Email, Payroll, the online shop. Pick the systems they run on and who uses them. This is what turns "10.0.0.20 is down" into "Shared files aren't working, 54 people affected".
 4. **Add checks.** Click a system, then *Add* next to *Checks*. *Try it now* tells you at once if it works.
 
 ## Which check to pick
@@ -52,15 +52,37 @@ Everything is saved as you go. Ctrl+Z takes back your last steps, up to 40, unti
 
 **On or off.** Cutaway pings the desk computers with an IP address every five minutes. A computer that is off is normal, so this never raises an alarm or sends an email. Some computers ignore pings because of their firewall and look off while they are on.
 
+**Cameras.** Pick **Camera**, choose *One direction* or *All around*, and click where it hangs. R turns it. Click a camera to set where it points, how wide and how far it sees, or drag the two dots on the plan. The light on the floor is what it can see: walls and closed doors stop it, glass does not. The **Cameras** view darkens everything no camera sees and lists the doors nobody watches. When desks are in view it tells you, because the people there should know. This is worked out from the walls. Tall furniture can hide more, so check the real picture too.
+
 **Names.** An admin can hide who sits where from people who can only look: **Settings**. They still see which desks are taken.
+
+## Tickets
+
+**From people.** Staff who can sign in get one simple page: say what is broken or needed, add a picture, follow what happens. While they type, matching guides come up. When something is down that touches them, the page says so first, and *I have this too* joins them to it instead of making another ticket.
+
+**From the map.** When a system stops answering, a ticket opens by itself with what was seen, who is affected, where the machine stands and the supplier's number. When it answers again the ticket says so. Mark it solved, and everyone who joined hears it.
+
+**Working on one.** *I take it* puts your name on it. *Only IT can read this* makes a private note. *Wait for their answer* stops the clock, and it starts again when they write back. Late is counted in working hours only. Set those, and how fast each kind should be solved, in **Settings**.
+
+**Guides** are short answers you write once. Untick *Everyone can read it* for notes only IT should see.
+
+## Changes
+
+Before you touch a real system, open **Changes**, then *Plan a change*. Pick what you will touch and you see what it could stop and for whom. *Try it on the floor plan* shows the desks. Write the way back, then *Ask for a yes*. Another admin approves it. While approved work is going on, no alarm goes off for those systems; if they are still down when the time is up, it does.
+
+## Computers, licences and people
+
+- **Computers** lists every computer and device: at a desk, carried around or spare on the shelf. *Put on a desk* swaps a spare in, and the old one becomes the spare.
+- **Licences** shows seats used, cost and the date each one renews.
+- **People** is one list for desks, tickets and licences. When someone leaves, *They left* frees their desk and seats, closes their sign-in and tells you which computer to collect.
 
 ## What if it stops?
 
 Click a system, then *Try it on the map*. Everything that would stop turns amber and the headline says who would notice. Nothing real is touched.
 
-## Planning a change
+## Drawing a future map
 
-*Plans*, then *Plan a change* gives you a copy of today's map. Add, remove or move things, or click a system and choose *Add a backup of it*. The panel compares the monthly cost and the **weak spots**: single systems that stop people working all by themselves. *Print* makes a page for your manager.
+*Changes*, then *Plans*, is for bigger ideas. *Plan a change* there gives you a copy of today's map. Add, remove or move things, or click a system and choose *Add a backup of it*. The panel compares the monthly cost and the **weak spots**: single systems that stop people working all by themselves. *Print* makes a page for your manager.
 
 A plan never changes the real map. When the work is done, update the real one by hand.
 
@@ -72,10 +94,11 @@ A plan never changes the real map. When the work is done, update the real one by
 
 ## Who can do what
 
-| | Look | Edit the map | People and settings |
-| --- | --- | --- | --- |
-| Can look | Yes | | |
-| Can edit | Yes | Yes | |
-| Admin | Yes | Yes | Yes |
+| | Ask IT | Look at everything | Tickets, map, floor plans | Approve changes, settings, sign-ins |
+| --- | --- | --- | --- | --- |
+| Staff | Yes | | | |
+| Can look | Yes | Yes | | |
+| IT, can edit | Yes | Yes | Yes | |
+| Admin | Yes | Yes | Yes | Yes |
 
-Everyone who signs in sees the whole map, addresses included. Don't write passwords in the notes.
+Staff only ever see their own requests, the guides for everyone and trouble that touches them. Everyone else who signs in sees the whole map, addresses included. Don't write passwords in the notes.

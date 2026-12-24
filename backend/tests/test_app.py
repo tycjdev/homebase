@@ -17,7 +17,7 @@ WRITES = [
     ("POST", "/plans"), ("PATCH", "/plans/1"), ("DELETE", "/plans/1"),
     ("POST", "/floors"), ("PATCH", "/floors/1"), ("DELETE", "/floors/1"), ("PUT", "/floors/1/picture"), ("DELETE", "/floors/1/picture"),
     ("POST", "/floors/1/rooms"), ("PATCH", "/rooms/1"), ("DELETE", "/rooms/1"), ("POST", "/floors/1/items"), ("PATCH", "/floors/1/items"),
-    ("POST", "/floors/1/items/remove"), ("PUT", "/items/1/slots"),
+    ("POST", "/floors/1/items/remove"), ("PUT", "/items/1/slots"), ("POST", "/demo/systems/1"),
 ]  # fmt: skip
 ADMIN = [
     ("GET", "/users"),

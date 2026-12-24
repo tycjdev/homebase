@@ -102,7 +102,7 @@ export function open(root, rest, params) {
     return {
       chosen, room, wires, dark: lens === 'see' && !edit, views: cams.filter((c) => (lens === 'see' && !edit) || c.id === one_).map((i) => ({ i, on: i.id === one_ })), of: (i) => { const v = show(i); return lit ? { ...v, dim: !lit.has(i.id) } : v; },
       roomSub: (r) => {
-        const list = f.items.filter((i) => i.x >= r.x && i.x <= r.x + r.w && i.y >= r.y && i.y <= r.y + r.d), c = counts(list), cut = list.filter((i) => cutBy(i) != null).length;
+        const list = f.items.filter((i) => i.x >= r.x && i.x <= r.x + r.w && i.y >= r.y && i.y <= r.y + r.d), c = counts(list), cut = list.filter((i) => cutBy(i) != null && (i.kind !== 'desk' || i.person || i.taken || i.device)).length;
         if (edit) return { text: `${r.w} × ${r.d} m` };
         if (lens === 'see') { const p = coverage(f).rooms.get(r.id); return { text: p ? `${p}% in view` : 'Not in view', tone: !p && r.kind === 'server' ? 'warn' : '' }; }
         if (cut && lens === 'now') return { text: `${cut} ${trying().size ? 'would lose' : 'lost'} the network`, tone: 'warn' };

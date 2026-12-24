@@ -10,10 +10,12 @@ export function dialog(title, body, { wide, onClose } = {}) {
   const d = h('dialog' + (wide ? '.wide' : ''), { 'aria-labelledby': id }, h('div.dhead', {}, h('h2', { id }, title), h('button.icon.plain', { type: 'button', 'aria-label': 'Close', onclick: () => ask() }, icon('close'))), body);
   let dirty = false;
   d.addEventListener('input', () => { dirty = true; });
-  const close = () => { d.close(); };
+  let left = false;
+  const gone = () => { if (left) return; left = true; d.remove(); onClose?.(); if (from?.isConnected) from.focus({ preventScroll: true }); };
+  const close = () => { d.close(); gone(); };
   const ask = () => { if (!dirty || d.saved) return close(); confirmBar(d, 'Leave without saving?', 'Leave', close); };
   d.addEventListener('cancel', (e) => { e.preventDefault(); ask(); });
-  d.addEventListener('close', () => { d.remove(); onClose?.(); if (from?.isConnected) from.focus({ preventScroll: true }); });
+  d.addEventListener('close', gone);
   document.body.append(d); d.showModal();
   d.done = () => { d.saved = true; close(); };
   return d;

@@ -282,3 +282,26 @@ def test_guides(admin, office, make):
     admin.no(409, "POST", "/guides", json={"title": "Wi-Fi", "body": "Again"})
     assert [x["title"] for x in office["grace"].ok("GET", "/my")["guides"]] == ["Wi-Fi"]
     assert len(make("viewer").ok("GET", "/guides")) == 2
+
+
+def test_the_demo_button_only_works_in_the_sample_company(admin, small, monkeypatch):
+    from cutaway.config import get_settings
+    from cutaway.demo import answer
+
+    ids = [small["switch"], small["files"]]
+    admin.ok("POST", f"/systems/{ids[0]}/checks", json={"kind": "ping", "target": "10.0.0.1"})
+    admin.ok("POST", f"/systems/{ids[1]}/checks", json={"kind": "http", "target": "https://files.example", "expect_text": "Welcome"})
+
+    def checks():
+        return [c for i in ids for c in admin.ok("GET", f"/systems/{i}/checks")]
+
+    def works():
+        return [answer(c["kind"], c["target"], c["expect_text"]).state for c in checks()]
+
+    admin.no(409, "POST", f"/demo/systems/{ids[0]}", json={"stopped": True})
+    monkeypatch.setattr(get_settings(), "demo_mode", True)
+    assert works() == ["up", "up"]
+    admin.ok("POST", f"/demo/systems/{ids[0]}", json={"stopped": True})
+    assert works() == ["down", "down"]  # what needs it stops too
+    admin.ok("POST", f"/demo/systems/{ids[0]}", json={"stopped": False})
+    assert works() == ["up", "up"] and [c["expect_text"] for c in checks()] == [None, "Welcome"]

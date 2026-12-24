@@ -47,7 +47,8 @@ def review(db: Session, at: datetime) -> None:
     row = db.get(Checker, 1)
     if row is None or row.blind:
         return
-    wait = timedelta(seconds=get_settings().alert_after_seconds)
+    s = get_settings()
+    wait = timedelta(seconds=0 if s.demo_mode else s.alert_after_seconds)  # nobody wants to wait in a demo
     live = list(db.scalars(select(Incident).where(Incident.ended_at.is_(None)).order_by(Incident.started_at, Incident.id)))
     down = {i.system_id for i in live if i.state == "down" and i.system_id}
     # Fixed: only for problems someone was told about.

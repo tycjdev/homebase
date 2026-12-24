@@ -14,8 +14,8 @@ from cutaway.auth import DB, Admin, Editor, Viewer
 from cutaway.config import get_settings
 from cutaway.errors import conflict
 from cutaway.models import AzureVm, Change, Check, Checker, Gap, Incident, Org, Place, System
-from cutaway.services import alerts, probe
-from cutaway.services.company import apply, as_dict, note, touch
+from cutaway.services import alerts, impact, probe
+from cutaway.services.company import apply, as_dict, document, note, touch
 
 router = APIRouter()
 CHECK_FIELDS = [
@@ -249,6 +249,30 @@ def hide_vm(vid: int, body: HideVm, who: Editor, db: DB) -> dict:
     note(db, who, f"{'Left' if body.hidden else 'Brought back'} the Azure machine {v.name}{' off the map' if body.hidden else ''}")
     db.commit()
     return {"id": v.id}
+
+
+# ---- only in the sample company: make a made-up machine stop, to see what happens
+
+
+class Pretend(In):
+    stopped: bool
+
+
+@router.post("/demo/systems/{sid}", status_code=204)
+def pretend(sid: int, body: Pretend, _: Editor, db: DB) -> Response:
+    if not get_settings().demo_mode:
+        raise conflict("This only works in the sample company.", "not_a_demo")
+    from cutaway.demo import STOPPED  # the sample company isn't loaded otherwise
+
+    fetch(db, System, sid, "That system")
+    ids = impact.spread(document(db), [sid])  # what hangs on it stops answering as well
+    for c in db.scalars(select(Check).where(Check.system_id.in_(ids))):
+        before = (c.expect_text or "").removeprefix(STOPPED) or None
+        c.expect_text = STOPPED + (before or "") if body.stopped else before
+        c.next_run_at = datetime.now(UTC)
+        c.misses = 5 if body.stopped else 0
+    db.commit()
+    return Response(status_code=204)
 
 
 # ---- settings, for admins

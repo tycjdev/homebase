@@ -112,7 +112,7 @@ export function open(root, rest, params) {
       h('h3', {}, 'What people use'),
       ...uses.map(({ u, s }) => h('a.use', { href: use === u.id ? '#/map' : `#/map?use=${u.id}`, 'aria-current': use === u.id ? 'true' : null }, dot(s.tone), h('span', {}, h('b', {}, u.name), h('small', {}, s.say)))),
       !uses.length && h('p.muted', {}, 'Add email, payroll or your shop, and the map can say who is affected when something stops.'),
-      canEdit() && h('a.manage', { href: '#/people' }, uses.length ? 'Change these' : 'Add the first one'),
+      canEdit() && h('a.manage', { href: '#/uses' }, uses.length ? 'Change these' : 'Add the first one'),
       total > 0 && h('div.spend', {}, h('h3', {}, 'Every month'), h('strong', {}, money(total)), by.slice(0, 5).map(([p, n]) => h('div.bar', {}, h('span', {}, p.name), h('span', {}, money(n)), h('i', { style: `--w:${(n / by[0][1]) * 100}%` }))), blank > 0 && h('p.muted.small', {}, `${plural(blank, 'system')} without a cost yet.`)),
     ].filter(Boolean));
   }
@@ -156,6 +156,7 @@ export function open(root, rest, params) {
     if (r[0] === 'place' && ix.places.has(Number(r[1]))) place = Number(r[1]);
     else if (r[0] && ix.systems.has(Number(r[0]))) sel = Number(r[0]);
     else if (r[0]) { history.replaceState(null, '', '#/map'); toast('That is no longer on the map.', true); }
+    if (p.try) { practice = new Set(p.try.split(',').map(Number).filter((i) => ix.systems.has(i))); lens = 'health'; think(); }
     if (p.use && ix.doc.uses.some((u) => u.id === Number(p.use))) use = Number(p.use);
     draw();
     if (sel != null && sel !== was) { // bring it into view only when it's hidden or tiny

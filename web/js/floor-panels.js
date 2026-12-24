@@ -1,6 +1,8 @@
 // The panel beside the floor plan.
 import { day, daysLeft, h, icon, plural, when } from './dom.js';
 import { ITEM, ROOM, counts, cutBy, cutOff, ev, linked, nameOf, oldness, pluggedInto, power, roomOf, seated, trying, wayOut } from './office.js';
+import { ticketLine, ticketsAbout, openTickets } from './helpdesk.js';
+import { swapForm, isSpare } from './pages/computers.js';
 import { spread } from './model.js';
 import { coverage, isRound, pose, roomsIn, seesDoor, sight } from './sight.js';
 import { S, canEdit } from './state.js';
@@ -45,10 +47,12 @@ export function overviewPanel({ f, edit, lens, onFill }) {
   if (lens === 'see' && !edit) return coverPart(f);
   const c = counts(f.items), hubs = [...new Set(f.items.map((i) => i.switch_id).filter(Boolean))], old = f.items.filter((i) => oldness(i) === 'ended'), soon = f.items.filter((i) => oldness(i) === 'soon'), loose = f.items.filter((i) => i.device && i.switch_id == null);
   if (edit) return [h('h2.big', {}, 'Edit the plan'), h('div.how', {}, ...[['Room', 'pick it on the left, then drag from corner to corner. Click a room to pull its corners.'], ['Desks', 'set how many, then click where they go. They number themselves.'], ['Move', 'drag anything. Hold Shift and drag on the floor to pick many at once.'], ['Keys', 'R turns, Delete removes, arrows nudge, Ctrl+Z takes it back.']].map(([a, b]) => h('p', {}, h('b', {}, a), ' ', b))), h('div.stack', {}, h('button', { type: 'button', onclick: onFill, disabled: !c.desks.length }, icon('up'), 'Fill desks from a spreadsheet')), h('p.muted.small', { style: 'margin-top:12px' }, 'Everything is saved as you go.')];
+  const ids = new Set(f.items.map((i) => i.id)), folk = new Set(f.items.map((i) => i.person_id).filter(Boolean)), nets = new Set(hubs), tix = openTickets((t) => !t.parent_id && (ids.has(t.item_id) || nets.has(t.system_id) || (!t.system_id && folk.has(t.requester_id))));
   const teams = Object.entries(c.desks.filter((i) => i.team && seated(i)).reduce((o, i) => ({ ...o, [i.team]: (o[i.team] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
   return [
     h('h2.big', {}, f.name), c.desks.length > 0 && h('div.specs', { style: 'margin-top:12px' }, [[c.people, c.people === 1 ? 'person' : 'people'], [c.known ? c.on : '?', 'computers on'], [c.free, c.free === 1 ? 'free desk' : 'free desks']].map(([a, b]) => h('div', {}, h('b', {}, a), h('span', {}, b)))),
     old.length + soon.length + loose.length > 0 && [head('Needs attention'), h('div.list', {}, old.length > 0 && fold('down', `${plural(old.length, 'computer')} out of warranty`, old), soon.length > 0 && fold('warn', `${plural(soon.length, 'warranty', 'warranties')} ending within 60 days`, soon), loose.length > 0 && fold('grey', `${plural(loose.length, 'computer')} with no switch filled in`, loose))],
+    tix.length > 0 && [head(tix.length === 1 ? '1 open ticket here' : `${tix.length} open tickets here`), h('div.list', {}, tix.slice(0, 6).map(ticketLine))],
     hubs.length > 0 && [head('Connected through'), h('div.list', {}, hubs.map((id) => { const d = f.items.filter((i) => i.switch_id === id), n = d.filter((i) => i.kind === 'desk').length; return line(`#/floor/${f.id}?switch=${id}`, TONE[ev()?.of.get(id)?.state], S.ix.systems.get(id)?.name, `${plural(n, 'desk')}${d.length > n ? ` and ${plural(d.length - n, 'other thing')}` : ''} on this floor`); }))],
     f.rooms.length > 0 && [head('Rooms'), h('div.list', {}, f.rooms.map((r) => { const k = counts(inRoom(f, r)); return line(`#/floor/${f.id}/room/${r.id}`, k.desks.some((i) => cutBy(i) != null) ? 'warn' : k.known ? 'ok' : 'grey', r.name, k.desks.length ? `${plural(k.people, 'person', 'people')}, ${plural(k.desks.length, 'desk')}` : ROOM[r.kind] === r.name ? '' : ROOM[r.kind]); }))],
     teams.length > 0 && [head('Teams'), h('dl', {}, teams.map(([t, n]) => row(t, n)))],
@@ -91,13 +95,15 @@ export function manyPanel(list, { onTurn, onRemove, onMany }) {
 const POWER = { on: ['ok', 'The computer is on', ''], off: ['grey', 'The computer is off', 'Or its firewall ignores our question. Either way, no alarm is raised.'], unknown: ['grey', "We can't tell if it's on", 'The first look is on its way, or the checker is quiet.'] };
 export function itemPanel(i, x) {
   const { f, edit, onEdit, onRack, onRemove, onTurn, onFind } = x;
-  const r = roomOf(f, i), sup = S.ix.suppliers.get(i.supplier_id), cut = cutBy(i), p = power(i), seen = S.status?.desks?.[i.id]?.seen, link = linked(i), old = oldness(i), left = i.warranty_until ? daysLeft(i.warranty_until) : null, way = wayOut(i);
+  const r = roomOf(f, i), sup = S.ix.suppliers.get(i.supplier_id), cut = cutBy(i), p = power(i), seen = S.status?.desks?.[i.id]?.seen, link = linked(i), old = oldness(i), left = i.warranty_until ? daysLeft(i.warranty_until) : null, way = wayOut(i), person = i.kind === 'desk' && i.person_id && S.people.find((p) => p.id === i.person_id);
   const st = cut != null ? ['warn', trying().size ? 'It would lose the network' : 'It lost the network', trying().size ? 'This is only a try-out.' : `${S.ix.systems.get(cut)?.name} isn't answering.`] : link ? [TONE[link.state], TAG[link.state], ''] : i.kind === 'desk' ? (i.device ? POWER[p] || ['grey', 'Nobody can tell if it is on', 'Fill in its IP address to see that here.'] : seated(i) ? ['grey', 'No computer filled in', ''] : ['ok', 'This desk is free', i.outlet ? `Wall socket ${i.outlet} is ready${way.length ? ', and it is already connected' : ''}.` : '']) : p === 'on' ? ['ok', 'It answers', ''] : p === 'off' ? ['warn', "It isn't answering", 'It may be switched off or asleep.'] : null;
   return [
     edit ? null : back(f),
     h('div.title', {}, h('div', {}, h('h2.big', {}, i.taken ? 'Taken' : nameOf(i)), h('p.muted', {}, [i.person || i.taken ? `Desk ${i.label}` : ITEM[i.kind], i.team && i.team !== r?.name && i.team, r?.name].filter(Boolean).join(', '))), canEdit() && h('button', { type: 'button', onclick: () => onEdit(i) }, icon('edit'), 'Edit')),
     edit && h('div.tags', { style: 'margin-bottom:12px' }, h('button.small', { type: 'button', onclick: onTurn }, icon('turn'), 'Turn'), h('button.small', { type: 'button', onclick: onRemove }, icon('trash'), 'Remove')),
     st && h('div.state.' + st[0], {}, h('b', {}, st[1]), (st[2] || (p === 'off' && seen)) && h('p', {}, p === 'off' && seen && cut == null ? `Last seen ${when(seen)}. ${st[2]}` : st[2])),
+    person && !edit && h('dl', { style: 'margin-top:12px' }, row('Phone', person.phone && h('a', { href: tel(person.phone) }, person.phone)), row('Person', h('a', { href: `#/people/${person.id}` }, 'Licences, tickets and more'))),
+    !edit && !['plant', 'table'].includes(i.kind) && ticketsAbout((t) => t.item_id === i.id || (person && t.requester_id === person.id && !t.system_id), { item_id: i.id, requester_id: person?.id }, i.person ? `${i.person}'s desk` : i.label),
     i.kind === 'camera' && cameraPart(i, x),
     i.kind === 'rack' && rackDrawing(i, onRack),
     (i.switch_id || i.outlet) && [head('Its way to the network'), h('ol.way', {}, h('li', {}, h('b', {}, i.device || i.label)), i.outlet && h('li', {}, `Wall socket ${i.outlet}`), way.map((id, n) => h('li', {}, sysTag(id), n === 0 && i.switch_port && h('span', {}, `port ${i.switch_port}`))), !way.length && h('li.muted', {}, 'Not connected to a switch yet')),
@@ -106,7 +112,7 @@ export function itemPanel(i, x) {
       row('Warranty', left != null && h('span', { class: { ended: 'bad', soon: 'warnt' }[old] }, `${day(i.warranty_until)}${left < 0 ? ', ended' : left < 60 ? `, ${plural(left, 'day')} left` : ''}`)), row('Supplier', sup && h('a', { href: `#/suppliers?id=${sup.id}` }, sup.name)), row('Call', sup?.phone && h('a', { href: tel(sup.phone) }, sup.phone), sup?.phone && copyBtn(sup.phone, 'number')))],
     i.notes && [head('Notes'), h('p.pre', {}, i.notes)],
     i.system_id && h('div.stack', {}, h('a.btn', { href: `#/map/${i.system_id}` }, `${S.ix.systems.get(i.system_id)?.name} on the map`)),
-    !edit && h('div.stack', {}, h('button', { type: 'button', onclick: onFind }, 'Show it up close')),
+    !edit && h('div.stack', {}, canEdit() && i.kind === 'desk' && S.office.loose.some(isSpare) && h('button', { type: 'button', onclick: () => swapForm({ desk: i }) }, i.device ? 'Swap the computer for a spare' : 'Put a spare computer here'), h('button', { type: 'button', onclick: onFind }, 'Show it up close')),
   ];
 }
 

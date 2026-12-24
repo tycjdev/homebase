@@ -37,13 +37,14 @@ from cutaway.services.probe import Result
 
 PASSWORD = "Cutaway-demo-1"  # noqa: S105  (made-up company, printed in the README)
 DOWN = "10.2.0.10"  # the till that never answers
+STOPPED = "[stopped for the demo] "  # put in front of what a check expects, by the button in the sample company
 
 
 def answer(kind: str, target: str, expect_text: str | None = None, slow_ms: int | None = None) -> Result:
     """Stands in for the network, but only for the made-up machines. Any other address gets a real check."""
     host = target.split("//")[-1].split("/")[0].split(":")[0]
     if host.startswith(("10.", "203.0.113.")) or host.endswith(".example"):
-        if host == DOWN:
+        if host == DOWN or (expect_text or "").startswith(STOPPED):
             return Result("down", "It didn't answer the ping")
         if host.startswith(("10.0.1.", "10.0.2.")) and not demo_office.is_on(host):
             return Result("down", "It didn't answer the ping")
@@ -57,7 +58,7 @@ def _in(days: int) -> date:
 
 def load(db, size: int = 0) -> None:
     now = datetime.now(UTC)
-    db.add(Org(id=1, name="TYCJdev", timezone="America/New_York"))
+    db.add(Org(id=1, name="TYCJdev", timezone=get_settings().demo_timezone))
     pw = hash_password(PASSWORD)
     for name, email, role, alerts in (
         ("Andrea Cole", "andrea@tycjdev.example", "admin", True),

@@ -31,6 +31,7 @@ const ICONS = {
   more: 'M4 7h16M4 12h16M4 17h16', move: 'M12 3v18M3 12h18M12 3 9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3',
   check: 'M5 12.5l5 5L19 7', up: 'M12 19V5M6 11l6-6 6 6', save: 'M12 4v11M7 10l5 5 5-5M5 20h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', play: 'M8 5l11 7-11 7Z', warn: 'M12 4 2.5 20h19L12 4ZM12 10v4.5M12 17.4v.1', undo: 'M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3',
   cube: 'M12 3 20 7.5v9L12 21l-8-4.500v-9L12 3ZM4 7.500l8 4.500 8-4.500M12 12v9', turn: 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500', room: 'M4 5h16v14H4zM4 13h7M15 19v-5', desk: 'M3 9h18M5 9v10M19 9v10M9 9V4h7v5', arrow: 'M5 3l13 8-6 1.500L9 19 5 3Z', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9v.1',
+  warn: 'M12 4 2.500 20h19L12 4ZM12 10v4.500M12 17.200v.1', image: 'M4 5h16v14H4V5ZM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.1',
   user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21a8 8 0 0 1 16 0', print: 'M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z',
 };
 export const icon = (name) => {

@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     base_url: str = "http://localhost:8090"
     session_days: int = 14
     demo_mode: bool = False
+    demo_timezone: str = "America/New_York"
     log_level: str = "INFO"
     log_json: bool = True
     web_dir: str | None = None

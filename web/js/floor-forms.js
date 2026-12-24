@@ -9,7 +9,7 @@ const opts = (o) => Object.entries(o), none = (list, text = 'Not set') => [['', 
 const systems = (kinds) => S.ix.doc.systems.filter((s) => !kinds || kinds.includes(s.kind)).map((s) => [s.id, `${s.name}, ${S.ix.places.get(s.place_id)?.name}`]).sort((a, b) => a[1].localeCompare(b[1]));
 
 // Big photos are made smaller here, so they load fast later and leave the camera's hidden details behind.
-async function shrink(file) {
+export async function shrink(file) {
   let img; try { img = await createImageBitmap(file); } catch { throw new Error("That file isn't a picture. Use a PNG, JPG or WebP. For a PDF, take a screenshot of the page first."); }
   const k = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);

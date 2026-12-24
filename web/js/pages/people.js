@@ -1,21 +1,47 @@
-// What people use and who they are. This is what lets the map say who is affected.
-import { h, icon, listed, plural } from '../dom.js';
-import { groupForm, useForm } from '../forms.js';
-import { S, canEdit } from '../state.js';
-import { dot } from '../ui.js';
-import { fullName, useState } from '../words.js';
+// Everyone in the company, once. The floor plan, tickets and licences all point here.
+import { get, patch, post } from '../api.js';
+import { day, h, icon, listed, plural, toast } from '../dom.js';
+import { deskOf, ticketLine } from '../helpdesk.js';
+import { S, canEdit, isAdmin, refresh } from '../state.js';
+import { confirm, dialog, dot, formDialog, table } from '../ui.js';
 
-export function open(root) {
-  function draw() {
-    const { ix, doc, now } = S, edit = canEdit();
-    root.replaceChildren(
-      h('div.phead', {}, h('div', {}, h('h1', {}, 'People and what they use'), h('p', {}, 'This is how the map knows who notices when something stops.'))),
-      h('section', {}, h('div.shead', {}, h('h2', {}, 'What people use'), edit && h('button.go', { type: 'button', onclick: () => useForm(null) }, icon('plus'), 'Add')),
-        doc.uses.length ? h('div.cards', {}, doc.uses.map((u) => { const s = useState(ix, now, u); return h('article.box', {}, h('div.title', {}, h('h2', {}, u.name), edit && h('button.small', { type: 'button', 'aria-label': `Change ${u.name}`, onclick: () => useForm(u) }, 'Change')), h('p.st', {}, dot(s.tone), ' ', h('a', { href: `#/map?use=${u.id}` }, s.say)),
-          h('dl', {}, h('div.kv', {}, h('dt', {}, 'Runs on'), h('dd', {}, listed(u.needs.map((i) => fullName(ix, i)), 4) || 'Nothing yet')), h('div.kv', {}, h('dt', {}, 'Used by'), h('dd', {}, [...u.groups.map((g) => ix.groups.get(g.group_id)?.name), u.customers && 'Customers'].filter(Boolean).join(', ') || 'Nobody yet')))); })) : h('div.empty', {}, h('h2', {}, 'Nothing here yet'), h('p', {}, 'Add things by the name people use for them: Email, Payroll, the online shop. Then say which system each one runs on.'))),
-      h('section.section', {}, h('div.shead', {}, h('h2', {}, 'Groups of people'), edit && h('button', { type: 'button', onclick: () => groupForm(null) }, icon('plus'), 'Add a group')),
-        doc.groups.length ? h('div.cards', {}, doc.groups.map((g) => h('article.box', {}, h('div.title', {}, h('h2', {}, g.name), edit && h('button.small', { type: 'button', 'aria-label': `Change ${g.name}`, onclick: () => groupForm(g) }, 'Change')), h('p.muted', {}, `${plural(g.people, 'person', 'people')} at ${ix.places.get(g.place_id)?.name}`), h('p', {}, listed(doc.uses.filter((u) => u.groups.some((x) => x.group_id === g.id)).map((u) => u.name), 9) || 'Nothing linked yet')))) : h('div.empty', {}, h('h2', {}, 'No groups yet'), h('p', {}, 'A group is a team or everyone at one place, with how many people it has.'))),
-    );
+const ROLE = { staff: 'Can ask IT for help', viewer: 'Can look at everything', editor: 'IT, can edit', admin: 'Admin' };
+let keep = { q: '', team: '', show: 'here' }, licences = null;
+const carried = (id) => S.office.loose.filter((i) => i.person_id === id);
+const where = (p) => { const d = deskOf(p.id); return d ? `${d.label}, ${S.office.by.get(d.floor_id).name}` : S.ix.places.get(p.place_id)?.name || ''; };
+const fields = [{ name: 'name', label: 'Name', required: true, max: 120 }, { name: 'team', label: 'Team', max: 60, half: true }, { name: 'phone', label: 'Phone', max: 40, half: true }];
+const placeField = () => ({ name: 'place_id', label: 'Works at, if they have no desk on a plan', type: 'select', id: true, options: [['', 'Not set'], ...S.ix.doc.places.filter((p) => !['cloud', 'outside'].includes(p.kind)).map((p) => [p.id, p.name])], hint: 'So the map knows whether trouble there touches them.' });
+
+export function open(root, rest) {
+  let sel = Number(rest[0]) || null, live = true, shown = 200;
+  const loadLicences = () => get('/licences').then((l) => { licences = l; if (live) draw(); }).catch(() => {}); loadLicences();
+  const add = () => formDialog({ title: 'Add a person', save: 'Add person', items: [...fields, { name: 'email', label: 'Work email', type: 'email', hint: 'Needed only if they will sign in or get emails.' }, placeField()], submit: (v) => post('/people', v), done: async (r) => { await refresh(); toast('Added'); location.hash = `#/people/${r.id}`; } });
+  const edit = (p) => formDialog({ title: `Change ${p.name}`, values: p, items: [...fields, placeField()], submit: (v) => patch(`/people/${p.id}`, v), done: async () => { await refresh(); toast('Saved'); } });
+  const access = (p) => formDialog({ title: p.can_sign_in ? `What ${p.name} can do` : `Let ${p.name} sign in`, values: { ...p, role: p.role }, save: 'Save', items: [{ name: 'email', label: 'Email', type: 'email', required: true }, { name: 'role', label: 'What they can do', type: 'select', options: [['staff', 'Ask IT for help, nothing else'], ['viewer', 'Look at everything, change nothing'], ['editor', 'Work in IT: tickets, map and floor plans'], ['admin', 'Everything, settings and approvals too']] }, { name: 'password', label: p.can_sign_in ? 'New password' : 'First password', type: 'password', autocomplete: 'new-password', required: !p.can_sign_in, hint: p.can_sign_in ? 'Leave empty to keep the old one.' : 'At least 10 characters. Tell it to them yourself; they can change it later.' }],
+    submit: (v) => { if (!v.password) { if (!p.can_sign_in) return Promise.reject(Object.assign(new Error(''), { fields: { password: 'This is needed.' } })); delete v.password; } return patch(`/users/${p.id}`, v); }, done: async () => { await refresh(); toast('Saved'); } });
+  const left = (p) => confirm(`Did ${p.name} leave the company?`, 'Their desk, licences and sign-in come free. Their old tickets stay. You can undo this later by marking them as back, but the desk and licences have to be given again.', 'Yes, they left', async () => {
+    const r = await post(`/people/${p.id}/left`); await refresh(); loadLicences();
+    dialog(`${p.name} has left`, h('div.dbody', {}, h('p', {}, 'Free again:'), h('ul.plain', {}, h('li', {}, r.desks.length ? `Desk ${listed(r.desks)}` : 'No desk'), h('li', {}, plural(r.licences, 'licence seat')), h('li', {}, r.computers.length ? `Collect or check: ${listed(r.computers)}` : 'No computer to collect')), h('p.muted', { style: 'margin-top:12px' }, 'Also close their accounts in your other systems, such as email. Cutaway only looks, so it cannot do that for you.'), h('div.dfoot')));
+  });
+
+  function listing() {
+    const teams = [...new Set(S.people.map((p) => p.team).filter(Boolean))].sort(), q = h('input', { type: 'search', value: keep.q, placeholder: 'Name, team or computer', 'aria-label': 'Find a person', oninput: () => { keep.q = q.value; shown = 200; fill(); } }), team = h('select', { 'aria-label': 'Team', style: 'width:auto', onchange: () => { keep.team = team.value; fill(); } }, h('option', { value: '' }, 'Every team'), teams.map((t) => h('option', { value: t }, t))); team.value = keep.team;
+    const body = h('div'), count = h('p'), gone = S.people.filter((p) => !p.is_active).length, seg = gone > 0 && h('div.seg', {}, [['here', 'Here now'], ['gone', 'Left']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(keep.show === k), onclick: () => { keep.show = k; draw(); } }, t)));
+    const fill = () => {
+      const t = keep.q.trim().toLowerCase(), list = S.people.filter((p) => p.is_active === (keep.show !== 'gone') && (!keep.team || p.team === keep.team) && (!t || [p.name, p.team, p.email, deskOf(p.id)?.device, deskOf(p.id)?.label, ...carried(p.id).map((i) => i.label)].some((v) => v?.toLowerCase().includes(t))));
+      count.textContent = `${plural(list.length, 'person', 'people')}. One list for desks, tickets and licences.`;
+      body.replaceChildren(...(list.length ? [table([{ label: 'Name', main: true, cell: (p) => h('a', { href: `#/people/${p.id}` }, p.name) }, { label: 'Team', cell: (p) => p.team }, { label: 'Where', cell: where }, { label: 'Computer', cell: (p) => [deskOf(p.id)?.device, ...carried(p.id).map((i) => i.label)].filter(Boolean).join(', ') }, { label: 'Phone', cell: (p) => p.phone }, { label: 'In Cutaway', cell: (p) => (p.can_sign_in ? ROLE[p.role] : h('span.muted', {}, 'No sign-in')) }], list.slice(0, shown), { label: 'People', onOpen: (p) => { location.hash = `#/people/${p.id}`; } }), list.length > shown && h('p', { style: 'text-align:center;margin-top:16px' }, h('button', { type: 'button', onclick: () => { shown += 200; fill(); } }, 'Show more'))].filter(Boolean) : [h('div.empty', {}, h('h2', {}, 'Nobody here'), h('p', {}, t ? 'Try a shorter word.' : 'People you seat on the floor plan show up here by themselves.'))]));
+    };
+    root.replaceChildren(h('div.phead', {}, h('div', {}, h('h1', {}, 'People'), count), canEdit() && h('button.go', { type: 'button', onclick: add }, icon('plus'), 'Add a person')), h('div.filters', {}, q, team, seg), body); fill();
   }
-  draw(); return { update: () => draw() };
+  function card(p) {
+    const d = deskOf(p.id), bag = carried(p.id), mine = (licences || []).filter((l) => l.people.includes(p.id)), kv = (a, b) => b && h('div.kv', {}, h('dt', {}, a), h('dd', {}, b)), tix = h('div', {}, h('p.muted', {}, 'Loading…'));
+    get(`/tickets?requester_id=${p.id}`).then((r) => tix.replaceChildren(...(r.tickets.length ? [h('div.list', {}, r.tickets.slice(0, 12).map(ticketLine))] : [h('p.muted', {}, 'Never asked for anything.')]))).catch((e) => tix.replaceChildren(h('p.err', {}, e.message)));
+    root.replaceChildren(h('a.back', { href: '#/people' }, icon('left'), 'All people'), h('div.phead', {}, h('div', {}, h('h1', {}, p.name), h('p', {}, [p.team, where(p), !p.is_active && 'Left the company'].filter(Boolean).join(', '))), h('div.acts', {}, canEdit() && p.is_active && h('button', { type: 'button', onclick: () => edit(p) }, icon('edit'), 'Edit'), isAdmin() && p.is_active && h('button', { type: 'button', onclick: () => access(p) }, p.can_sign_in ? 'What they can do' : 'Let them sign in'), canEdit() && p.is_active && p.id !== S.me.id && h('button.risk', { type: 'button', onclick: () => left(p) }, 'They left'), canEdit() && !p.is_active && h('button', { type: 'button', onclick: async () => { await post(`/people/${p.id}/back`); await refresh(); toast('Back on the list'); } }, 'They are back'))),
+      h('div.cards.two', {}, h('section.box', {}, h('h2', {}, 'Contact'), h('dl', {}, kv('Phone', p.phone && h('a', { href: `tel:${p.phone.replace(/[^\d+]/g, '')}` }, p.phone)), kv('Email', p.email && h('a', { href: `mailto:${p.email}` }, p.email)), kv('In Cutaway', p.can_sign_in ? ROLE[p.role] : 'No sign-in'))),
+        h('section.box', {}, h('h2', {}, 'Desk and computers'), d || bag.length ? h('dl', {}, kv('Desk', d && h('a', { href: `#/floor/${d.floor_id}/${d.id}` }, `${d.label}, ${S.office.by.get(d.floor_id).name}`)), kv('Computer', d?.device && `${d.device}${d.model ? `, ${d.model}` : ''}`), bag.map((i) => kv('Carries', h('a', { href: '#/computers' }, `${i.label}${i.model ? `, ${i.model}` : ''}`)))) : h('p.muted', {}, 'Nothing given to them yet.')),
+        h('section.box', {}, h('h2', {}, 'Licences'), mine.length ? h('div.list', {}, mine.map((l) => h('div.item', {}, dot('ok'), h('span', {}, h('b', {}, l.name), l.renews_on && h('small', {}, `Renews ${day(l.renews_on)}`))))) : h('p.muted', {}, 'None.')), h('section.box', {}, h('h2', {}, 'Tickets'), tix)));
+  }
+  function draw() { const p = S.people.find((x) => x.id === sel); if (S.office.names_hidden) return root.replaceChildren(h('div.phead', {}, h('h1', {}, 'People')), h('div.empty', {}, h('h2', {}, 'Names are hidden for you'), h('p', {}, 'An admin chose to hide them from people who can only look.'))); if (p) card(p); else listing(); }
+  draw(); return { update: (w) => { if (w === 'map' && !root.contains(document.activeElement?.closest?.('input'))) draw(); }, route: (r) => { sel = Number(r[0]) || null; draw(); root.scrollTop = 0; }, leave: () => { live = false; } };
 }

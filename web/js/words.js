@@ -74,7 +74,8 @@ export function headline(ix, ev, { practice, lost, checker, status, cutOff = () 
     const why = roots.length === 1 ? `${fullName(ix, roots[0])} isn't answering.` : `${roots.length} systems aren't answering.`;
     if (!names.length) return ['down', roots.length === 1 ? `${fullName(ix, roots[0])} isn't answering` : `${roots.length} systems aren't answering`, cutOff(ev.cause) ? `${plural(cutOff(ev.cause), 'person', 'people')} lost the network. The floor plan shows who.` : 'Nobody is affected, as far as the map knows.'];
     const head = names.length === 1 ? `${names[0]} ${/s$/.test(ev.uses[0].use.name) && !/ss$/.test(ev.uses[0].use.name) ? "aren't" : "isn't"} working` : `${names.length} things people use aren't working`;
-    return ['down', head, `${why} ${w ? `${w[0].toUpperCase() + w.slice(1)} affected.` : ''}`];
+    const cut = cutOff(ev.cause);
+    return ['down', head, `${why} ${w ? `${w[0].toUpperCase() + w.slice(1)} affected.` : ''}${cut ? ` ${plural(cut, 'person', 'people')} lost the network at their desk.` : ''}`];
   }
   const all = [...ev.of.values()], watched = all.filter((s) => s.checks || (status && s.measured !== 'none')).length, warn = all.filter((s) => s.state === 'warn').length;
   if (!watched) return ['grey', 'Nothing is being checked yet', 'Open a system and add a check to see if it works.'];

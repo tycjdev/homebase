@@ -3,12 +3,13 @@ import { get, post } from './api.js';
 import { day, daysLeft, h, icon, listed, money, plural, size, toast, when } from './dom.js';
 import { checkForm, saveNeeds, systemForm } from './forms.js';
 import { downstream, effect, spread, weakSpots } from './model.js';
+import { ticketsAbout } from './helpdesk.js';
 import { counts, cutOff, pluggedInto } from './office.js';
-import { S, canEdit, refresh } from './state.js';
+import { S, canEdit, poll, refresh } from './state.js';
 import { copy, dot } from './ui.js';
 import { CHECK_KIND, KIND, TAG, TONE, fullName, story, useSay, who } from './words.js';
 
-const FIELD = { place_id: 'place', kind: 'type', ip: 'address', os: 'runs', cores: 'cores', ram_gb: 'RAM', disk_gb: 'disk', disk_used_gb: 'disk used', maker: 'maker', model: 'model', serial: 'serial number', supplier_id: 'supplier', support_phone: 'support number', support_until: 'support end', owner: 'owner', location: 'spot', monthly_cost: 'cost', notes: 'notes', name: 'name', interval_s: 'how often', target: 'address', expect_text: 'expected words', slow_ms: 'slow limit', enabled: 'on or off', is_active: 'account on', role: 'role', alerts: 'alerts', email: 'email', phone: 'phone', website: 'website', account: 'account number', people: 'people', currency: 'currency', anchor: 'anchor address', password: 'password' };
+const FIELD = { place_id: 'place', kind: 'type', ip: 'address', os: 'runs', cores: 'cores', ram_gb: 'RAM', disk_gb: 'disk', disk_used_gb: 'disk used', maker: 'maker', model: 'model', serial: 'serial number', supplier_id: 'supplier', support_phone: 'support number', support_until: 'support end', owner: 'owner', location: 'spot', monthly_cost: 'cost', notes: 'notes', name: 'name', interval_s: 'how often', target: 'address', expect_text: 'expected words', slow_ms: 'slow limit', enabled: 'on or off', is_active: 'account on', role: 'role', alerts: 'alerts', email: 'email', phone: 'phone', website: 'website', account: 'account number', people: 'people', currency: 'currency', anchor: 'anchor address', password: 'password', team: 'team', requester_id: 'who asked', assignee_id: 'who has it', status: 'state', priority: 'how soon', title: 'title', body: 'text', seats: 'seats', renews_on: 'renewal date', device: 'computer name', person: 'who has it', label: 'name', warranty_until: 'warranty end', timezone: 'time zone', open_from: 'opening hour', open_to: 'closing hour', open_days: 'open days', goals: 'promised hours', hide_names: 'names hidden', staff: 'for everyone' };
 const say = (k, v) => {
   if (v == null || v === '') return 'nothing';
   if (k === 'supplier_id') return S.ix.suppliers.get(v)?.name || 'a removed supplier';
@@ -39,6 +40,8 @@ function onFloor(id) {
 }
 
 const uptimes = new Map(); // small memory, so the panel doesn't flicker on every refresh
+// Only in the sample company: really stop a made-up machine and watch what happens.
+const demoStop = (s, st) => { const off = st.state === 'down'; return h('div.demo', {}, h('p', {}, h('b', {}, 'Sample company: '), off ? 'this made-up machine is stopped.' : 'see what happens when this really stops.'), h('button.small', { type: 'button', onclick: async (e) => { e.target.disabled = true; try { await post(`/demo/systems/${s.id}`, { stopped: !off }); toast(off ? 'Coming back in a few seconds' : 'Stopping it. Watch the map'); [2500, 5000, 9000].forEach((ms) => setTimeout(() => poll().catch(() => {}), ms)); } catch (x) { toast(x.message, true); e.target.disabled = false; } } }, off ? 'Bring it back' : 'Make it stop')); };
 export function systemPanel({ ix, ev, id, past, practice, onPractice, live }) {
   const s = ix.systems.get(id), st = ev.of.get(id), place = ix.places.get(s.place_id), sup = ix.suppliers.get(s.supplier_id), az = S.azure[id], edit = canEdit() && !past;
   const [title, how] = story(ix, id, st, { past, practice: practice.size > 0, checker: S.status?.checker.blind ? 'The checker has lost its connection, so this is the last known state: fine.' : null });
@@ -74,6 +77,9 @@ export function systemPanel({ ix, ev, id, past, practice, onPractice, live }) {
     h('div.title', {}, h('div', {}, h('h2.big', {}, s.name), h('p.muted', {}, `${KIND[s.kind]} at ${place.name}`)), edit && h('button', { type: 'button', onclick: () => systemForm(s) }, icon('edit'), 'Edit')),
     h('div.state.' + TONE[st.state], {}, h('b', {}, title), how && h('p', {}, how), st.cause != null && st.cause !== id && h('a', { href: `#/map/${st.cause}` }, `Go to ${fullName(ix, st.cause)}`)),
     phone && ['down', 'stopped', 'warn'].includes(st.state) && st.cause !== null && st.cause === id && h('a.btn.go.call', { href: `tel:${phone.replace(/[^\d+]/g, '')}` }, icon('phone'), `Call ${sup?.name || 'support'}, ${phone}`),
+
+    S.demo && edit && st.checks > 0 && demoStop(s, st),
+    ...(past ? [] : ticketsAbout((t) => t.system_id === id && !t.parent_id, { system_id: id }, fullName(ix, id))),
 
     head('If it stops', !past && h('button.small', { type: 'button', 'aria-pressed': String(practice.has(id)), onclick: () => onPractice(id) }, practice.has(id) ? 'Undo' : 'Try it on the map')),
     h('p', {}, e.uses.length ? [h('b', {}, `${listed(e.uses.map((u) => useSay(ix, u)), 5)}`), ` would stop. ${who(e) ? `${who(e)[0].toUpperCase() + who(e).slice(1)} would notice.` : ''}`] : cutOff(stopped) ? '' : 'Nothing people use would stop, as far as the map knows.', cutOff(stopped) > 0 && [h('b', {}, `${e.uses.length ? ' ' : ''}${plural(cutOff(stopped), 'person', 'people')}`), ' would lose the network at their desk.']),
@@ -122,6 +128,8 @@ export function attention(ix, ev) {
     if (s.disk_gb && s.disk_used_gb / s.disk_gb >= 0.85) out.push({ rank: 4, tone: 'warn', href: `#/map/${s.id}`, title: `${fullName(ix, s.id)} is ${Math.round((s.disk_used_gb / s.disk_gb) * 100)}% full`, text: `${size(s.disk_gb - s.disk_used_gb)} left of ${size(s.disk_gb)}.` });
     if (S.azure[s.id]?.gone) out.push({ rank: 5, tone: 'warn', href: `#/map/${s.id}`, title: `${fullName(ix, s.id)} is gone from Azure`, text: 'If that was on purpose, take it off the map.' });
   }
+  const late = (live?.tickets || []).filter((t) => t.late && !t.parent_id && !t.outage);
+  if (late.length) out.push({ rank: 1.5, tone: 'warn', href: late.length === 1 ? `#/tickets/${late[0].id}` : '#/tickets', title: late.length === 1 ? 'A ticket is late' : `${late.length} tickets are late`, text: listed(late.map((t) => t.title), 2) + '.' });
   if (live?.azure.waiting) out.push({ rank: 6, tone: 'warn', href: '#/azure', title: `${plural(live.azure.waiting, 'Azure machine')} not on the map`, text: 'See what they cost and where they belong.' });
   if (live?.azure.error) out.push({ rank: 5, tone: 'warn', href: '#/azure', title: "Azure couldn't be read", text: live.azure.error });
   return out.sort((a, b) => a.rank - b.rank);

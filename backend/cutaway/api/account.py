@@ -5,13 +5,14 @@ from collections import defaultdict, deque
 from datetime import UTC, datetime
 from threading import Lock
 from typing import Annotated, Literal
+from zoneinfo import available_timezones
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
 from sqlalchemy import delete, func, select, text
 
 from cutaway import __version__
-from cutaway.api.common import Email, In, Name, commit, fetch, field_error
+from cutaway.api.common import Email, In, Name, Text, commit, fetch, field_error
 from cutaway.auth import CSRF_COOKIE, DB, SESSION_COOKIE, Admin, Anyone, current_session, optional_user, start_session
 from cutaway.config import get_settings
 from cutaway.errors import Problem, conflict
@@ -75,6 +76,7 @@ class SetupIn(In):
     name: Name(120)
     email: Email
     password: str = Field(max_length=500)
+    timezone: Text(60) = None
 
 
 @router.post("/setup", status_code=201)
@@ -84,7 +86,7 @@ def setup(body: SetupIn, response: Response, db: DB) -> dict:
         raise conflict("This is already set up. Sign in instead.", "ready")
     if msg := password_problem(body.password):
         raise field_error("password", msg)
-    db.add(Org(id=1, name=body.company))
+    db.add(Org(id=1, name=body.company, timezone=body.timezone if body.timezone in available_timezones() else "UTC"))
     user = User(name=body.name, email=body.email, role="admin", alerts=True, password_hash=hash_password(body.password))
     db.add(user)
     db.flush()

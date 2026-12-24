@@ -4,17 +4,18 @@ import { setCurrency } from './dom.js';
 import { evaluate, index } from './model.js';
 import { indexFloors } from './office.js';
 
-export const S = { me: null, demo: false, version: '', doc: null, ix: null, azure: {}, company: '', status: null, now: null, heard: 0, lost: false, office: null };
+export const S = { me: null, demo: false, version: '', doc: null, ix: null, azure: {}, company: '', status: null, now: null, heard: 0, lost: false, office: null, people: [] };
 const fns = new Set();
 export const subscribe = (fn) => { fns.add(fn); return () => fns.delete(fn); };
 const tell = (what) => fns.forEach((fn) => fn(what));
 
-export const canEdit = () => S.me && S.me.role !== 'viewer';
+export const canEdit = () => ['editor', 'admin'].includes(S.me?.role);
+export const isStaff = () => S.me?.role === 'staff';
 export const isAdmin = () => S.me?.role === 'admin';
 
 export async function loadMap() {
-  const [m, f] = await Promise.all([get('/map'), get('/floors')]);
-  S.office = indexFloors(f);
+  const [m, f, p] = await Promise.all([get('/map'), get('/floors'), get('/people')]);
+  S.people = p; S.office = indexFloors(f);
   S.doc = m; S.ix = index(m); S.azure = m.azure; S.company = m.company; setCurrency(m.currency);
   if (S.status) think();
   tell('map');
