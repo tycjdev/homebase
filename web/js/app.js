@@ -23,7 +23,7 @@ export function setTheme(t) {
   try { localStorage.setItem('homebase:theme', t); } catch { /* private window */ }
   page?.theme?.();
 }
-document.documentElement.dataset.theme = saved() || 'dark';
+document.documentElement.dataset.theme = saved() || 'light';
 
 async function start() {
   let s;
