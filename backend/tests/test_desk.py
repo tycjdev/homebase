@@ -4,8 +4,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from cutaway.models import Checker, Email, Incident, Org, Ticket
-from cutaway.services import alerts, helpdesk
+from homebase.models import Checker, Email, Incident, Org, Ticket
+from homebase.services import alerts, helpdesk
 from tests.conftest import PASSWORD, Browser
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 40
@@ -285,8 +285,8 @@ def test_guides(admin, office, make):
 
 
 def test_the_demo_button_only_works_in_the_sample_company(admin, small, monkeypatch):
-    from cutaway.config import get_settings
-    from cutaway.demo import answer
+    from homebase.config import get_settings
+    from homebase.demo import answer
 
     ids = [small["switch"], small["files"]]
     admin.ok("POST", f"/systems/{ids[0]}/checks", json={"kind": "ping", "target": "10.0.0.1"})

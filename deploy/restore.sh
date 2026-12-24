@@ -1,7 +1,7 @@
 #!/bin/sh
-# Restore Cutaway from a backup made by backup.sh.
+# Restore Homebase from a backup made by backup.sh.
 #
-#   ./deploy/restore.sh backups/cutaway-20270105-020000.dump
+#   ./deploy/restore.sh backups/homebase-20270105-020000.dump
 #
 # Nothing is thrown away: the current database is set aside under a new name, and the backup is
 # loaded into a fresh one. If the backup is from an older version, the web service upgrades it as it starts.
@@ -9,13 +9,13 @@ set -eu
 
 file="${1:-}"
 if [ -z "$file" ] || [ ! -f "$file" ]; then
-  echo "Usage: $0 path/to/cutaway-YYYYmmdd-HHMMSS.dump" >&2
+  echo "Usage: $0 path/to/homebase-YYYYmmdd-HHMMSS.dump" >&2
   exit 2
 fi
 
 PG_EXEC="${PG_EXEC:-docker compose exec -T db}"
-DB_USER="${DB_USER:-cutaway}"
-DB_NAME="${DB_NAME:-cutaway}"
+DB_USER="${DB_USER:-homebase}"
+DB_NAME="${DB_NAME:-homebase}"
 COMPOSE="${COMPOSE:-docker compose}"
 MANAGE_SERVICES="${MANAGE_SERVICES:-yes}"
 stamp="$(date +%Y%m%d%H%M%S)"
@@ -23,7 +23,7 @@ new="${DB_NAME}_new_$stamp"
 old="${DB_NAME}_before_$stamp"
 
 # shellcheck disable=SC2086
-$PG_EXEC pg_restore --list < "$file" > /dev/null || { echo "That file isn't a readable Cutaway backup." >&2; exit 1; }
+$PG_EXEC pg_restore --list < "$file" > /dev/null || { echo "That file isn't a readable Homebase backup." >&2; exit 1; }
 
 if [ "${ASSUME_YES:-no}" != "yes" ]; then
   printf 'The map will go back to %s. What is there now is kept aside as "%s". Type RESTORE to go on: ' "$file" "$old"

@@ -67,7 +67,7 @@ export function headline(ix, ev, { practice, lost, checker, status, cutOff = () 
   if (!ix.doc.systems.length) return ['calm', 'Your map is empty', 'Add your first system, or bring in a spreadsheet.'];
   // When the news is old, say that first: a problem from before may be long gone.
   const known = roots.length ? ` Last known problem: ${roots.length === 1 ? `${fullName(ix, roots[0])} wasn't answering` : `${roots.length} systems weren't answering`}.` : '';
-  if (lost) return ['grey', "We've lost touch with Cutaway", 'The map shows the last thing we heard. Trying again.' + known];
+  if (lost) return ['grey', "We've lost touch with Homebase", 'The map shows the last thing we heard. Trying again.' + known];
   if (checker?.blind) return ['grey', "We can't tell what's working right now", "Nothing answers at all, so the checker itself has probably lost its connection." + known];
   if (checker?.stale) return ['grey', checker.last_pass_at ? 'The checker has stopped' : "The checker hasn't started yet", checker.last_pass_at ? `Last looked ${lasted(Date.now() - new Date(checker.last_pass_at))} ago. What you see may be old.${known}` : 'Nothing has been checked yet, so the map only shows how things connect.'];
   if (roots.length) {

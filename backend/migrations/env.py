@@ -1,9 +1,9 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-import cutaway.models  # noqa: F401  (registers every table)
-from cutaway.config import get_settings
-from cutaway.db import Base
+import homebase.models  # noqa: F401  (registers every table)
+from homebase.config import get_settings
+from homebase.db import Base
 
 config = context.config
 target_metadata = Base.metadata

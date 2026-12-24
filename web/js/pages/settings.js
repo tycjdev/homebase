@@ -17,7 +17,7 @@ export function open(root) {
   const mine = h('div.cards', { style: 'grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))' },
     h('section.box', {}, h('h2', {}, 'You'), inline([{ name: 'name', label: 'Your name', required: true, max: 120 }, { name: 'alerts', label: 'Email me when something stops', type: 'checkbox', hint: 'One email per problem, and one when it works again.' }].slice(0, isStaff() ? 1 : 2), S.me, async (v) => { S.me = await patch('/me', v); })),
     h('section.box', {}, h('h2', {}, 'Your password'), inline([{ name: 'current_password', label: 'Current password', type: 'password', autocomplete: 'current-password' }, { name: 'new_password', label: 'New password', type: 'password', autocomplete: 'new-password', hint: 'At least 10 characters. Your other devices are signed out.' }], {}, async (v, f) => { await patch('/me', v); f.reset(); })));
-  root.append(h('div.phead', {}, h('div', {}, h('h1', {}, isAdmin() ? 'Settings' : 'My account'), h('p', {}, `Signed in as ${S.me.email}. Cutaway ${S.version}.`))), mine);
+  root.append(h('div.phead', {}, h('div', {}, h('h1', {}, isAdmin() ? 'Settings' : 'My account'), h('p', {}, `Signed in as ${S.me.email}. Homebase ${S.version}.`))), mine);
   if (!isAdmin()) return {};
   const company = h('div'); mine.after(h('section.section', {}, h('h2', {}, 'Company and checker'), company), people, mails);
   let on = false;

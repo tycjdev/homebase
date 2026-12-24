@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import select
 
-from cutaway.models import Change, Need, Org, System, UseGroup
+from homebase.models import Change, Need, Org, System, UseGroup
 from tests.conftest import PASSWORD
 
 READS = ["/map", "/floors", "/status", "/history", "/changes", "/azure", "/plans", "/export.csv", "/import/template.csv"]
@@ -38,7 +38,7 @@ def test_every_address_is_covered(app):
     also_reads = {("GET", "/systems/{}/checks"), ("GET", "/systems/{}/uptime"), ("GET", "/plans/{}"), ("GET", "/floors/{}/picture")}
     import re
 
-    from cutaway.api import account, floors, map, more, watch
+    from homebase.api import account, floors, map, more, watch
 
     real = {(m, re.sub(r"{\w+}", "{}", r.path)) for mod in (account, floors, map, more, watch) for r in mod.router.routes for m in r.methods}
     assert real == listed | free | also_reads
@@ -254,7 +254,7 @@ def test_pages_and_headers(anon):
 
 
 def test_demo_loads(db):
-    from cutaway.demo import load
+    from homebase.demo import load
 
     load(db, 60)
     assert len(list(db.scalars(select(System)))) >= 60

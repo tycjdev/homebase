@@ -1,6 +1,6 @@
 """Runs the real app and checker against a real little service, and watches what they say about it.
 
-CUTAWAY_DATABASE_URL must point at an empty, migrated database. Takes about five minutes, most of it waiting.
+HOMEBASE_DATABASE_URL must point at an empty, migrated database. Takes about five minutes, most of it waiting.
 """
 
 import csv, io, os, socketserver, subprocess, sys, threading, time
@@ -65,10 +65,10 @@ def wait(fn, secs):
 
 mail = socketserver.ThreadingTCPServer(("127.0.0.1", SMTP), Mail, bind_and_activate=True)
 threading.Thread(target=mail.serve_forever, daemon=True).start()
-env = {**os.environ, "CUTAWAY_BASE_URL": BASE, "CUTAWAY_SMTP_HOST": "127.0.0.1", "CUTAWAY_SMTP_PORT": str(SMTP), "CUTAWAY_SMTP_STARTTLS": "false",
-       "CUTAWAY_LOG_LEVEL": "WARNING", "CUTAWAY_LOG_JSON": "false", "CUTAWAY_ALERT_AFTER_SECONDS": "15", "PYTHONDONTWRITEBYTECODE": "1"}
-web = subprocess.Popen([sys.executable, "-m", "uvicorn", "cutaway.main:app", "--port", str(APP), "--log-level", "warning"], cwd=BACK, env=env)
-start_worker = lambda: subprocess.Popen([sys.executable, "-m", "cutaway.worker"], cwd=BACK, env=env)
+env = {**os.environ, "HOMEBASE_BASE_URL": BASE, "HOMEBASE_SMTP_HOST": "127.0.0.1", "HOMEBASE_SMTP_PORT": str(SMTP), "HOMEBASE_SMTP_STARTTLS": "false",
+       "HOMEBASE_LOG_LEVEL": "WARNING", "HOMEBASE_LOG_JSON": "false", "HOMEBASE_ALERT_AFTER_SECONDS": "15", "PYTHONDONTWRITEBYTECODE": "1"}
+web = subprocess.Popen([sys.executable, "-m", "uvicorn", "homebase.main:app", "--port", str(APP), "--log-level", "warning"], cwd=BACK, env=env)
+start_worker = lambda: subprocess.Popen([sys.executable, "-m", "homebase.worker"], cwd=BACK, env=env)
 worker, svc = start_worker(), service()
 try:
     c = httpx.Client(base_url=BASE + "/api", timeout=30)
@@ -79,7 +79,7 @@ try:
 
     def call(method, path, body=None, raw=None, client=None):
         k = client or c
-        r = k.request(method, path, json=body, content=raw, headers={"x-csrf-token": k.cookies.get("cutaway_csrf") or ""})
+        r = k.request(method, path, json=body, content=raw, headers={"x-csrf-token": k.cookies.get("homebase_csrf") or ""})
         return r
 
     pw = "Accept-" + os.urandom(6).hex()

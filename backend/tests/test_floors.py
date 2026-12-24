@@ -2,9 +2,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from cutaway.models import Checker, Incident
-from cutaway.services import desks
-from cutaway.services.probe import Result
+from homebase.models import Checker, Incident
+from homebase.services import desks
+from homebase.services.probe import Result
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 40
 

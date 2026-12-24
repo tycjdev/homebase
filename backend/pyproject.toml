@@ -1,5 +1,5 @@
 [project]
-name = "cutaway"
+name = "homebase"
 version = "1.0.0"
 description = "See your whole IT, know what broke, and fix it from one place."
 license = "MIT"
@@ -26,7 +26,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["cutaway*"]
+include = ["homebase*"]
 
 [tool.ruff]
 line-length = 160
@@ -38,10 +38,10 @@ ignore = ["B008", "S101", "S603", "S607", "S104"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "E501"]
-"cutaway/demo.py" = ["E501", "S311"]
-"cutaway/demo_*.py" = ["E501"]
-"cutaway/api/*.py" = ["E501"]
-"cutaway/services/sheet.py" = ["E501"]
+"homebase/demo.py" = ["E501", "S311"]
+"homebase/demo_*.py" = ["E501"]
+"homebase/api/*.py" = ["E501"]
+"homebase/services/sheet.py" = ["E501"]
 "migrations/*" = ["E501"]
 
 [tool.pytest.ini_options]

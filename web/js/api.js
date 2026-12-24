@@ -10,10 +10,10 @@ export const onSignedOut = (fn) => gone.add(fn);
 
 export async function api(method, path, body, raw) {
   const headers = {};
-  if (method !== 'GET') headers['x-csrf-token'] = cookie('cutaway_csrf') || '';
+  if (method !== 'GET') headers['x-csrf-token'] = cookie('homebase_csrf') || '';
   if (body !== undefined && !raw) { headers['content-type'] = 'application/json'; body = JSON.stringify(body); }
   let r;
-  try { r = await fetch('/api' + path, { method, headers, body, credentials: 'same-origin' }); } catch { throw new ApiError(0, "Can't reach Cutaway. Check your connection and try again."); }
+  try { r = await fetch('/api' + path, { method, headers, body, credentials: 'same-origin' }); } catch { throw new ApiError(0, "Can't reach Homebase. Check your connection and try again."); }
   if (r.status === 204) return null;
   const data = await r.json().catch(() => null);
   if (r.ok) return data;

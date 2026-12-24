@@ -17,17 +17,17 @@ const MENU = [['Map', 'map'], ['Floor plan', 'floor'], ['Tickets', 'tickets', 'g
 const root = $('#app');
 let page = null, name = '', shell = null;
 
-const saved = () => { try { return localStorage.getItem('cutaway:theme'); } catch { return null; } };
+const saved = () => { try { return localStorage.getItem('homebase:theme'); } catch { return null; } };
 export function setTheme(t) {
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('cutaway:theme', t); } catch { /* private window */ }
+  try { localStorage.setItem('homebase:theme', t); } catch { /* private window */ }
   page?.theme?.();
 }
 document.documentElement.dataset.theme = saved() || 'dark';
 
 async function start() {
   let s;
-  try { s = await get('/session'); } catch (e) { return root.replaceChildren(h('main.lost', {}, logo(48), h('h1', {}, "Can't reach Cutaway"), h('p', {}, e.message), h('button.go', { onclick: start }, 'Try again'))); }
+  try { s = await get('/session'); } catch (e) { return root.replaceChildren(h('main.lost', {}, logo(48), h('h1', {}, "Can't reach Homebase"), h('p', {}, e.message), h('button.go', { onclick: start }, 'Try again'))); }
   S.demo = s.demo; S.version = s.version; S.me = s.user;
   if (!s.ready) return setUp(root, start);
   if (!s.user) return signIn(root, start, s.demo);
@@ -60,7 +60,7 @@ function build() {
   const me = account();
   const burger = h('button.icon.burger', { type: 'button', 'aria-label': 'Menu', 'aria-expanded': 'false', 'aria-controls': 'nav', onclick: () => { const on = shell.classList.toggle('navopen'); burger.setAttribute('aria-expanded', String(on)); } }, icon('more'));
   shell = h('div.shell', {}, h('a.skip', { href: '#main', onclick: (e) => { e.preventDefault(); $('#main').focus(); } }, 'Skip to the page'),
-    h('header.top', {}, h('a.brand', { href: '#/map' }, logo(), h('span', {}, h('b', { id: 'company' }, S.company), h('small', {}, 'Cutaway'))), nav, find, me, burger),
+    h('header.top', {}, h('a.brand', { href: '#/map' }, logo(), h('span', {}, h('b', { id: 'company' }, S.company), h('small', {}, 'Homebase'))), nav, find, me, burger),
     h('nav.sub', { id: 'sub', 'aria-label': 'More pages', hidden: true }),
     h('main', { id: 'main', tabIndex: -1 }));
   root.replaceChildren(shell); chrome();
@@ -95,7 +95,7 @@ function build() {
 function chrome() {
   if (!shell) return;
   $('#company', shell).textContent = S.company;
-  const bad = S.now && [...S.now.cause].filter(([a, c]) => a === c).length, title = `${name === 'help' && isStaff() ? 'Ask IT' : PAGES[name]?.[0] || 'Map'} · ${S.company || 'Cutaway'}`;
+  const bad = S.now && [...S.now.cause].filter(([a, c]) => a === c).length, title = `${name === 'help' && isStaff() ? 'Ask IT' : PAGES[name]?.[0] || 'Map'} · ${S.company || 'Homebase'}`;
   document.title = `${bad ? `(${bad}) ` : ''}${title}`; if (isStaff()) return;
   const mine = (S.status?.tickets || []).filter((t) => !t.parent_id), count = { azure: [S.status?.azure.waiting || 0, 'not on the map yet'], tickets: [mine.filter((t) => !t.assignee_id || t.late).length, 'late, or nobody has them'] };
   const badge = (b, page) => { const [n, say] = count[page] || [0]; b.textContent = n; b.hidden = !n; if (n) b.title = `${n} ${say}`; };

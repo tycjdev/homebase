@@ -1,5 +1,5 @@
 // What is broken, what that stops, and who notices.
-// backend/cutaway/services/impact.py holds the same rules for the alert emails; a test keeps the two in step.
+// backend/homebase/services/impact.py holds the same rules for the alert emails; a test keeps the two in step.
 
 export function index(doc) {
   const systems = new Map(doc.systems.map((s) => [s.id, s]));

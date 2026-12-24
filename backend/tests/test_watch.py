@@ -8,10 +8,10 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from cutaway.config import get_settings
-from cutaway.models import AzureVm, Check, Checker, Email, Gap, Incident, System
-from cutaway.services import alerts, azure, checks, probe
-from cutaway.services.probe import BadTarget, Result, clean_target
+from homebase.config import get_settings
+from homebase.models import AzureVm, Check, Checker, Email, Gap, Incident, System
+from homebase.services import alerts, azure, checks, probe
+from homebase.services.probe import BadTarget, Result, clean_target
 
 T0 = datetime(2027, 1, 5, 9, 0, tzinfo=UTC)
 

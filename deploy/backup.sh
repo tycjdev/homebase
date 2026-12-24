@@ -1,7 +1,7 @@
 #!/bin/sh
-# Back up Cutaway: one compressed Postgres dump holds the whole map, its history and its people.
+# Back up Homebase: one compressed Postgres dump holds the whole map, its history and its people.
 #
-#   ./deploy/backup.sh                 writes backups/cutaway-YYYYmmdd-HHMMSS.dump
+#   ./deploy/backup.sh                 writes backups/homebase-YYYYmmdd-HHMMSS.dump
 #   BACKUP_DIR=/srv/backups KEEP_DAYS=30 ./deploy/backup.sh
 #
 # Run it from the folder with docker-compose.yml. Put it in cron for a nightly copy, and copy the
@@ -11,12 +11,12 @@ set -eu
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 PG_EXEC="${PG_EXEC:-docker compose exec -T db}"   # how to reach the Postgres tools
-DB_USER="${DB_USER:-cutaway}"
-DB_NAME="${DB_NAME:-cutaway}"
+DB_USER="${DB_USER:-homebase}"
+DB_NAME="${DB_NAME:-homebase}"
 
 mkdir -p "$BACKUP_DIR"
 stamp="$(date +%Y%m%d-%H%M%S)"
-out="$BACKUP_DIR/cutaway-$stamp.dump"
+out="$BACKUP_DIR/homebase-$stamp.dump"
 tmp="$out.partial"
 
 # shellcheck disable=SC2086  # PG_EXEC is a command prefix on purpose
@@ -34,5 +34,5 @@ size="$(du -h "$out" | cut -f1)"
 echo "Saved $out ($size)"
 
 # Keep the last KEEP_DAYS days. Never deletes the one just made.
-find "$BACKUP_DIR" -maxdepth 1 -name 'cutaway-*.dump' -type f -mtime +"$KEEP_DAYS" ! -name "$(basename "$out")" -print -delete \
+find "$BACKUP_DIR" -maxdepth 1 -name 'homebase-*.dump' -type f -mtime +"$KEEP_DAYS" ! -name "$(basename "$out")" -print -delete \
   | sed 's/^/Removed old backup /'

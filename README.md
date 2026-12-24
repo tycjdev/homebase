@@ -1,10 +1,10 @@
 <p align="center"><img src="web/img/icon.svg" width="84" alt=""></p>
-<h1 align="center">Cutaway</h1>
+<h1 align="center">Homebase</h1>
 <p align="center"><b>See inside your company's IT.</b><br>One live map of every system, desk and camera, with the tickets and changes that belong to them.</p>
 
 ![The map with one till not answering](docs/img/map.jpg)
 
-Cutaway runs on one machine inside your company. It is made for one to five IT people looking after roughly 10 to 300 systems.
+Homebase runs on one machine inside your company. It is made for one to five IT people looking after roughly 10 to 300 systems.
 
 **See it**
 
@@ -37,7 +37,7 @@ Cutaway runs on one machine inside your company. It is made for one to five IT p
 You need a machine with [Docker](https://docs.docker.com/get-docker/).
 
 ```sh
-cp .env.example .env        # then put a long password behind CUTAWAY_DB_PASSWORD
+cp .env.example .env        # then put a long password behind HOMEBASE_DB_PASSWORD
 docker compose up -d --build
 ```
 
@@ -45,14 +45,14 @@ Open http://localhost:8090. The first person there makes the admin account. Then
 
 ### Look around with a made-up company first
 
-Set `CUTAWAY_DEMO_MODE=true` in `.env`, then, before anyone makes an account:
+Set `HOMEBASE_DEMO_MODE=true` in `.env`, then, before anyone makes an account:
 
 ```sh
 docker compose run --rm web demo
 docker compose up -d --build
 ```
 
-Sign in as `andrea@tycjdev.example` with `Cutaway-demo-1` (admin). With the same password, `marcus@tycjdev.example` works in IT, `priya@tycjdev.example` can only look, and `grace@tycjdev.example` sees what everyone outside IT sees.
+Sign in as `andrea@tycjdev.example` with `Homebase-demo-1` (admin). With the same password, `marcus@tycjdev.example` works in IT, `priya@tycjdev.example` can only look, and `grace@tycjdev.example` sees what everyone outside IT sees.
 
 Then make something break: click **Engineering switch** on the map and press **Make it stop**. Ten seconds later the desks go dark on the floor plan, a ticket opens, and Grace's page says the network is down.
 
@@ -60,7 +60,7 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 
 ## Guides
 
-- [Using Cutaway](docs/guide.md): your first map in 15 minutes
+- [Using Homebase](docs/guide.md): your first map in 15 minutes
 - [Installing it for a company](docs/install.md): HTTPS, email alerts, Azure
 - [Looking after it](docs/operations.md): backup, restore, updates, lost passwords
 
@@ -68,7 +68,7 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 
 - It is made for a small IT team that wants one place, not for a company with separate teams for every process.
 - It can only check what its own machine can reach. A branch on a separate network needs a network link.
-- Connections between systems are entered by people or a spreadsheet. Nothing is guessed. When a system works although something it "needs" is down, Cutaway says the map may be wrong.
+- Connections between systems are entered by people or a spreadsheet. Nothing is guessed. When a system works although something it "needs" is down, Homebase says the map may be wrong.
 - When the checker stops or loses its own connection, the map says it can't tell instead of showing everything green or red.
 - Azure is the only cloud it reads by itself. Systems in other clouds can be added by hand and checked like any other.
 
@@ -77,11 +77,11 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 | Part | What it does | Made with |
 | --- | --- | --- |
 | `web/` | The page | Plain JavaScript modules and SVG, no build step |
-| `backend/cutaway` | Sign-in, the map, tickets, who is affected | Python, FastAPI, SQLAlchemy |
-| `backend/cutaway/worker.py` | The checker: tests systems, reads Azure, sends alerts | The same Python code, run as its own service |
+| `backend/homebase` | Sign-in, the map, tickets, who is affected | Python, FastAPI, SQLAlchemy |
+| `backend/homebase/worker.py` | The checker: tests systems, reads Azure, sends alerts | The same Python code, run as its own service |
 | Database | The map, its history and its people | PostgreSQL |
 
-Run the tests with an empty Postgres database in `CUTAWAY_DATABASE_URL`:
+Run the tests with an empty Postgres database in `HOMEBASE_DATABASE_URL`:
 
 ```sh
 cd backend && pip install -c constraints.txt -e ".[dev]" && alembic upgrade head && pytest

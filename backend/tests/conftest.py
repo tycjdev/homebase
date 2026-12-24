@@ -1,7 +1,7 @@
 import os
 
-URL = os.environ.setdefault("CUTAWAY_DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/cutaway_test")
-os.environ.update(CUTAWAY_LOG_JSON="false", CUTAWAY_LOG_LEVEL="ERROR", CUTAWAY_DEMO_MODE="false")
+URL = os.environ.setdefault("HOMEBASE_DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/homebase_test")
+os.environ.update(HOMEBASE_LOG_JSON="false", HOMEBASE_LOG_LEVEL="ERROR", HOMEBASE_DEMO_MODE="false")
 if "test" not in URL.rsplit("/", 1)[-1]:
     raise SystemExit("Tests empty the database, so its name has to contain 'test'.")
 
@@ -11,10 +11,10 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
-from cutaway.api.account import reset_limits  # noqa: E402
-from cutaway.config import get_settings  # noqa: E402
-from cutaway.db import Base, get_engine, session_factory  # noqa: E402
-from cutaway.main import create_app  # noqa: E402
+from homebase.api.account import reset_limits  # noqa: E402
+from homebase.config import get_settings  # noqa: E402
+from homebase.db import Base, get_engine, session_factory  # noqa: E402
+from homebase.main import create_app  # noqa: E402
 
 PASSWORD = "Correct-horse-9"
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,7 +45,7 @@ class Browser(TestClient):
     """Sends the security token the way the page does."""
 
     def request(self, method, url, **kw):
-        token = self.cookies.get("cutaway_csrf")
+        token = self.cookies.get("homebase_csrf")
         if token and method.upper() != "GET":
             kw["headers"] = {"x-csrf-token": token, **(kw.get("headers") or {})}
         return super().request(method, url, **kw)

@@ -171,7 +171,7 @@ export function table(cols, rows, { sort, onSort, label, onOpen }) {
 }
 
 // ---- 2D or 3D, remembered for every drawing on this computer
-const FLAT = 'cutaway:flat';
+const FLAT = 'homebase:flat';
 export const isFlat = () => { try { return localStorage.getItem(FLAT) === '1'; } catch { return false; } };
 export function flatSwitch(fn) {
   const b = [['3D', false], ['2D', true]].map(([text, v]) => h('button', { type: 'button', title: v ? 'Flat plan, seen from above' : 'Seen at an angle', onclick: () => { el.show(v); fn(v); } }, text)), el = h('div.dims', { role: 'group', 'aria-label': '3D or 2D' }, b);

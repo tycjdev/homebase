@@ -9,7 +9,7 @@ import { KIND } from '../words.js';
 export function open(root) {
   const out = h('div'), input = h('input', { type: 'file', accept: '.csv,.xlsx,.tsv,.txt', class: 'sr', id: 'file', onchange: () => input.files[0] && look(input.files[0]) });
   const drop = h('label.empty.drop', { for: 'file', ondragover: (e) => { e.preventDefault(); drop.classList.add('over'); }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) look(f); } }, h('h2', {}, 'Choose a file, or drop it here'), h('p', {}, 'An Excel or CSV file with one row for each system. It needs a Name column. Place, Type, IP address, Cores, RAM, Supplier and the rest are picked up when they are there.'), h('span.btn.go', {}, icon('up'), 'Choose a file'));
-  root.append(h('div.phead', {}, h('div', {}, h('h1', {}, 'Bring in a spreadsheet'), h('p', {}, "You'll see what changes before anything is saved.")), h('div.acts', {}, h('a.btn', { href: '/api/import/template.csv', download: 'cutaway-example.csv' }, icon('save'), 'Get an example sheet'))), input, drop, out);
+  root.append(h('div.phead', {}, h('div', {}, h('h1', {}, 'Bring in a spreadsheet'), h('p', {}, "You'll see what changes before anything is saved.")), h('div.acts', {}, h('a.btn', { href: '/api/import/template.csv', download: 'homebase-example.csv' }, icon('save'), 'Get an example sheet'))), input, drop, out);
   async function look(file) {
     input.value = '';
     if (file.size > 5 * 1024 * 1024) return out.replaceChildren(h('p.note.down', { role: 'alert' }, 'That file is over 5 MB. Split it or save only the columns you need.'));

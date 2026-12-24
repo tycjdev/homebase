@@ -14,7 +14,7 @@ const DOC = {
 
 function frame(root, title, text, form) {
   const back = h('div.stage.backdrop', { 'aria-hidden': 'true' });
-  root.replaceChildren(h('main.enter', {}, back, h('section.card', {}, h('div.sign', {}, logo(42), h('b', {}, 'Cutaway')), h('h1', {}, title), text && h('p.muted', {}, text), form)));
+  root.replaceChildren(h('main.enter', {}, back, h('section.card', {}, h('div.sign', {}, logo(42), h('b', {}, 'Homebase')), h('h1', {}, title), text && h('p.muted', {}, text), form)));
   const map = createMap(back, { flat: false, onSelect() {}, onClear() {}, onMoveSystem() {}, onMovePlace() {} });
   map.setDoc(index(DOC)); map.paint({ of: () => ({ cls: '' }), top: 20, bottom: 20 }, true); map.fit(false);
   back.querySelectorAll('[tabindex]').forEach((e) => e.removeAttribute('tabindex'));

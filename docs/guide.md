@@ -1,4 +1,4 @@
-# Using Cutaway
+# Using Homebase
 
 ## Your first map in 15 minutes
 
@@ -50,7 +50,7 @@ Everything is saved as you go. Ctrl+Z takes back your last steps, up to 40, unti
 
 **Read it.** The buttons on top change what the desks show: who is on, teams, warranty, network, IP address. Click a desk for its computer and its way to the network: wall socket, switch, port. Click a switch in the list to see everyone on it, and **Pretend it stopped** to see who would lose the network. Click a rack to see what sits in which slot.
 
-**On or off.** Cutaway pings the desk computers with an IP address every five minutes. A computer that is off is normal, so this never raises an alarm or sends an email. Some computers ignore pings because of their firewall and look off while they are on.
+**On or off.** Homebase pings the desk computers with an IP address every five minutes. A computer that is off is normal, so this never raises an alarm or sends an email. Some computers ignore pings because of their firewall and look off while they are on.
 
 **Cameras.** Pick **Camera**, choose *One direction* or *All around*, and click where it hangs. R turns it. Click a camera to set where it points, how wide and how far it sees, or drag the two dots on the plan. The light on the floor is what it can see: walls and closed doors stop it, glass does not. The **Cameras** view darkens everything no camera sees and lists the doors nobody watches. When desks are in view it tells you, because the people there should know. This is worked out from the walls. Tall furniture can hide more, so check the real picture too.
 

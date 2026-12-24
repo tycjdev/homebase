@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from cutaway.services.impact import effect, spread
+from homebase.services.impact import effect, spread
 
 MODEL = Path(__file__).resolve().parents[2] / "web" / "js" / "model.js"
 
