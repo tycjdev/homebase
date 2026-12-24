@@ -4,7 +4,7 @@
 
 ![The map with one till not answering](docs/img/map.jpg)
 
-**New here?** [Watch the setup guide](https://youtu.be/hwEL9Sc1miE) or [read it](https://tycj.dev/blog/homebase-company-it-map-guide/).
+**New here?** [Watch the setup guide](https://youtu.be/MwHkEN5iOJA) or [read it](https://tycj.dev/blog/homebase-company-it-map-guide/).
 
 Homebase runs on one machine inside your company. It is made for one to five IT people looking after roughly 10 to 300 systems.
 
