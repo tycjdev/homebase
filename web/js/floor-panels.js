@@ -77,7 +77,7 @@ export function switchPanel(id, { f, onTry }) {
   return [
     back(f), h('div.title', {}, h('div', {}, h('h2.big', {}, s.name), h('p.muted', {}, [s.model, s.ip].filter(Boolean).join(', '))), h('a.btn', { href: `#/map/${id}` }, 'On the map')),
     h('div.state.' + TONE[st?.state], {}, h('b', {}, TAG[st?.state] || "Can't tell"), h('p', {}, n ? `If it stops, ${plural(n, 'person loses', 'people lose')} the network.` : 'No desks hang on it.')),
-    h('div.stack', h('button', { type: 'button', 'aria-pressed': String(trying().has(id)), onclick: () => onTry(id) }, trying().has(id) ? 'Stop pretending' : 'Pretend it stopped')),
+    h('div.stack', {}, h('button', { type: 'button', 'aria-pressed': String(trying().has(id)), onclick: () => onTry(id) }, trying().has(id) ? 'Stop pretending' : 'Pretend it stopped')),
     size > 0 && used.length > 0 && [head(`Ports, ${size - new Set(used).size} of ${size} look free`), h('div.ports', {}, Array.from({ length: size }, (_, n) => { const i = here.find((x) => Number(x.switch_port) === n + 1); return i ? h('a', { href: `#/floor/${i.floor_id}/${i.id}`, title: `Port ${n + 1}: ${nameOf(i)}`, 'aria-label': `Port ${n + 1}: ${nameOf(i)}` }, n + 1) : h('span', { title: `Port ${n + 1}: nothing filled in` }, n + 1); })), h('p.muted.small', {}, 'From what people filled in. Links between switches may not be listed.')],
     head('Connected'), h('div.list', {}, here.sort((a, b) => (Number(a.switch_port) || 999) - (Number(b.switch_port) || 999) || a.label.localeCompare(b.label)).map((i) => line(`#/floor/${i.floor_id}/${i.id}`, toneOf(i), nameOf(i), [i.switch_port && `Port ${i.switch_port}`, i.person && i.label, i.floor_id !== f.id && S.office.by.get(i.floor_id).name].filter(Boolean).join(', ')))),
   ];

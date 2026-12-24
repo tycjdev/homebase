@@ -27,7 +27,7 @@ main.map{position:static;display:grid;grid-template:auto minmax(0,1fr) auto/226p
 .headline{grid-area:now;display:flex;gap:20px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
 .now{display:flex;gap:15px;align-items:flex-start;min-width:0}.now>i{width:14px;height:14px;border-radius:50%;margin-top:10px;flex:none;background:var(--gry-dot)}.now.ok>i{background:var(--ok)}.now.down>i{background:var(--red)}.now.warn>i{background:var(--amb-dot)}.now.calm>i{background:var(--accent)}
 .now p{color:var(--ink2);margin-top:1px}
-.uses{grid-area:uses;padding:18px 12px;overflow:auto;border-right:1px solid var(--line)}.uses h3{padding:0 8px;margin-bottom:8px}.uses>p{padding:0 8px}
+aside.uses{grid-area:uses;padding:18px 12px;overflow:auto;border-right:1px solid var(--line)}aside.uses h3{padding:0 8px;margin-bottom:8px}aside.uses>p{padding:0 8px}
 .use{display:flex;gap:11px;padding:7px 8px;border-radius:10px;color:inherit;text-decoration:none;line-height:1.35}.use:hover{background:var(--hover)}.use[aria-current]{background:var(--hover);box-shadow:inset 0 0 0 1.5px var(--accent)}.use .dot{margin-top:5px}.use b{font-weight:500;display:block}.use small{color:var(--ink2);font-size:12.5px;display:block}
 .manage{display:inline-block;padding:6px 8px;font-size:13px;font-weight:500;text-decoration:none}.manage:hover{text-decoration:underline}
 .spend{padding:22px 8px 0}.spend h3{padding:0;margin:0}.spend strong{font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
@@ -123,7 +123,7 @@ main.planedit{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 400px;
  .headline{padding:14px 16px;gap:12px;align-items:flex-start}.now{gap:11px}.now>i{margin-top:8px;width:12px;height:12px}h1{font-size:20px}
  .phead .acts>*,.shead button{white-space:nowrap;padding-inline:12px}.planedit .headline{flex-direction:column;align-items:stretch}.planedit .headline .acts{justify-content:flex-start;gap:8px}
  main .stage{height:54vh;min-height:360px;flex:none;border-bottom:1px solid var(--line)}
- .panel,.uses{border:0;overflow:visible;padding:20px 16px}.panel{scroll-margin-top:60px;border-bottom:1px solid var(--line)}.uses{order:5}.use,.item{padding-top:11px;padding-bottom:11px}.checks .item{padding:11px 4px}
+ .panel,aside.uses{border:0;overflow:visible;padding:20px 16px}.panel{scroll-margin-top:60px;border-bottom:1px solid var(--line)}aside.uses{order:5}.use,.item{padding-top:11px;padding-bottom:11px}.checks .item{padding:11px 4px}
  .lens{left:10px;transform:none;top:10px}.lens button{padding:9px 13px}.key{display:none}.tools{right:10px;bottom:10px}.strip{left:10px;right:10px;transform:none;bottom:62px;flex-wrap:wrap}.strip span{flex:1 1 200px}
  .time{position:fixed;bottom:0;left:0;right:0;z-index:9;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:8px 14px}.clock{min-width:92px}.clock b{font-size:14.5px}.time>button{grid-column:1/-1;position:absolute;right:12px;top:-44px;background:var(--panel)}.track input{height:26px;margin-top:4px}.hours span:nth-child(even){display:none}
  button.small,.tag{padding:8px 13px}dd .icon{width:40px;height:40px;margin:-8px -6px -8px 0}.kv{padding:9px 0}
@@ -136,7 +136,7 @@ main.planedit{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 400px;
  .toast{bottom:96px}.stats{gap:18px 30px}.cards{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{.top,.tools,.lens,.time,.uses,.headline .acts,.panel button,.toast,nav{display:none!important}html,body,#app,.shell,main{height:auto!important;overflow:visible!important;display:block!important}main .stage{height:430px;border:1px solid #ccc;margin:12px 0;break-inside:avoid}.panel{border:0;overflow:visible;padding:0}}
+@media print{.top,.tools,.lens,.time,aside.uses,.headline .acts,.panel button,.toast,nav{display:none!important}html,body,#app,.shell,main{height:auto!important;overflow:visible!important;display:block!important}main .stage{height:430px;border:1px solid #ccc;margin:12px 0;break-inside:avoid}.panel{border:0;overflow:visible;padding:0}}
 
 /* floor plan, made for a computer screen */
 main.floor:not(.map):not(.enter):not(.lost):not(.planedit){padding:0;overflow:hidden;position:relative;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 356px;grid-template-areas:"now now" "stage panel"}
