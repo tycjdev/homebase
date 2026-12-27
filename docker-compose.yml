@@ -37,7 +37,7 @@ services:
   # Looks at your systems. It keeps going when nobody has the map open.
   worker:
     image: ${HOMEBASE_IMAGE:-homebase}:${HOMEBASE_VERSION:-local}
-    build: .
+    pull_policy: never  # built once, by web above. Two builds of one image at the same moment can collide.
     restart: unless-stopped
     command: ["worker"]
     env_file: .env

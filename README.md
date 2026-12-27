@@ -74,7 +74,7 @@ Nothing in it is real: people, machines and checks are all invented. To start ov
 - It can only check what its own machine can reach. A branch on a separate network needs a network link.
 - Connections between systems are entered by people or a spreadsheet. Nothing is guessed. When a system works although something it "needs" is down, Homebase says the map may be wrong.
 - When the checker stops or loses its own connection, the map says it can't tell instead of showing everything green or red.
-- The agent is for Windows and updates apps that winget, Windows' own installer, knows. Other apps are listed with their version. Windows updates themselves are left to Windows.
+- The agent is for Windows and updates apps that winget, Windows' own installer, knows. Other apps are listed with their version, marked "Can't check". So are apps someone installed only for themselves and most Microsoft Store apps, because the agent runs as the system account and winget doesn't show it those. Windows updates themselves are left to Windows.
 - Azure is the only cloud it reads by itself. Systems in other clouds can be added by hand and checked like any other.
 
 ## How it is built

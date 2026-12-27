@@ -13,7 +13,7 @@ export const whose = (host) => { const i = itemOf(host); return i ? i.person || 
 export function appsLine(i) {
   const a = agentOf(i);
   if (!a) return h('span.muted', {}, 'No agent');
-  return h('a', { href: `#/apps/${a.id}` }, !a.scanned ? 'Just joined' : a.behind ? h('span.warnt', {}, `${a.behind} to update`) : 'Up to date');
+  return h('a', { href: `#/apps/${a.id}` }, !a.scanned ? 'Just joined' : a.behind ? h('span.warnt', {}, `${a.behind} to update`) : 'Nothing to update');
 }
 
 export const STATE = { waiting: ['blue', 'Waiting for the computer'], running: ['blue', 'Updating now'], done: ['ok', 'Updated'], failed: ['down', "Didn't work"], cancelled: ['grey', 'Cancelled'] };
